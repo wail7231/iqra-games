@@ -2044,3 +2044,8 @@ a { color: inherit; text-decoration: none; }
 
 /* نسخة الطالب من اختبارات السور والأجزاء: بلا رجوع للقوائم ولا أداة التحفيظ ولا نسخ الرابط */
 .student-copy .tool-pill, .student-copy a.icon-btn[href^="index.html"], .student-copy .btn-share-test { display: none !important; }
+
+/* زر نسخ رابط الطالب على بطاقة كل سورة وكل جزء */
+.tile-share { flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-50); color: var(--accent); border: 1px solid var(--brand-100); cursor: pointer; transition: background .15s, color .15s; }
+.tile-share:hover { background: var(--brand); color: #fff; }
+.tile-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }

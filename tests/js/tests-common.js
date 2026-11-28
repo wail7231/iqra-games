@@ -14,7 +14,8 @@ if (IS_STUDENT_COPY) document.documentElement.classList.add('student-copy');
 document.addEventListener('click', e => {
   const b = e.target.closest('.btn-share-test');
   if (!b) return;
-  const page = location.pathname.split('/').pop(), n = new URLSearchParams(location.search).get('n');
+  e.preventDefault(); e.stopPropagation();
+  const page = b.dataset.page || location.pathname.split('/').pop(), n = b.dataset.n || new URLSearchParams(location.search).get('n');
   const url = TESTS_SITE + 'tests/' + page + '?n=' + n;
   const done = () => toast('نُسخ رابط الطالب');
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('رابط الطالب', url));
