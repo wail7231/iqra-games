@@ -6,6 +6,21 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const toAr = n => String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
 
+/* نسخة الطالب (موقع GitHub): تختفي أزرار الرجوع إلى القوائم وأداة التحفيظ ونسخ الرابط */
+const TESTS_SITE = 'https://wail7231.github.io/iqra-games/';
+const IS_STUDENT_COPY = /[?&]student/.test(location.search) || (location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname));
+if (IS_STUDENT_COPY) document.documentElement.classList.add('student-copy');
+/* زر «نسخ رابط الطالب» في صفحتي اختبار السورة والجزء */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.btn-share-test');
+  if (!b) return;
+  const page = location.pathname.split('/').pop(), n = new URLSearchParams(location.search).get('n');
+  const url = TESTS_SITE + 'tests/' + page + '?n=' + n;
+  const done = () => toast('نُسخ رابط الطالب');
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('رابط الطالب', url));
+  else prompt('رابط الطالب', url);
+});
+
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اختبار ترتيب الآيات · IQRA Network</title>
+<link rel="icon" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem('iqra_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600;700&family=Noto+Naskh+Arabic:wght@500&family=Reem+Kufi:wght@500;600;700&family=Scheherazade+New:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tests.css">
+</head>
+<body>
+
+<div id="main">
+
+<!-- ======================== قائمة صفحات السورة ======================== -->
+<section id="home" class="screen active">
+  <header class="topbar">
+    <a class="icon-btn" href="index.html#surahs" title="رجوع إلى قائمة السور" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="tool-pill" href="../index.html" title="العودة إلى أداة التحفيظ" aria-label="العودة إلى أداة التحفيظ">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>
+      <span>أداة التحفيظ</span>
+    </a>
+    <span class="brand-logo"><img src="../assets/iqra-logo.svg" alt="IQRA Network"></span>
+    <div class="brand-text">
+      <strong>اختبار ترتيب الآيات</strong>
+      <small>IQRA NETWORK</small>
+    </div>
+    <button class="icon-btn btn-share-test" title="نسخ رابط الطالب" aria-label="نسخ رابط الطالب">
+      <svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+    </button>
+    <button class="icon-btn btn-font" title="خط الآيات" aria-label="تغيير خط الآيات">
+      <svg viewBox="0 0 24 24"><path d="M4 19 10 5l6 14M6.2 14h7.6M17 19v-7M14.5 12h5"/></svg>
+    </button>
+    <button class="icon-btn btn-theme" title="الوضع الليلي" aria-label="الوضع الليلي">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <div class="hero">
+      <span class="hero-kicker">IQRA NETWORK</span>
+      <h1 class="quran" id="homeName"></h1>
+      <div class="ornament"><i></i></div>
+      <div class="chips" id="homeChips"></div>
+      <div class="hero-progress"><span id="homeBar"></span></div>
+    </div>
+    <div class="page-grid" id="levels"></div>
+  </div>
+</section>
+
+<!-- ======================== اللعب ======================== -->
+<section id="game" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" id="btnBack" title="رجوع" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <a class="tool-pill" href="../index.html" title="العودة إلى أداة التحفيظ" aria-label="العودة إلى أداة التحفيظ">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>
+      <span>أداة التحفيظ</span>
+    </a>
+    <div class="hud-title" id="hudTitle"></div>
+    <div class="stat" title="الوقت"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="v" id="statTime">0:00</span></div>
+    <div class="stat" title="عدد الحركات"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span class="v" id="statMoves">٠</span></div>
+    <button class="hint-btn" id="btnHint">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.3-3 5.7V17H8v-2.3C6.3 13.3 5 11.5 5 9a7 7 0 0 1 7-7z"/></svg>
+      تلميح
+    </button>
+    <button class="icon-btn" id="btnMute" title="كتم صوت القارئ" aria-label="كتم صوت القارئ">
+      <svg class="ic-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>
+      <svg class="ic-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+    </button>
+    <button class="icon-btn" id="btnRestart" title="إعادة خلط الصفحة" aria-label="إعادة">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+    </button>
+    <button class="icon-btn btn-font" title="خط الآيات" aria-label="تغيير خط الآيات">
+      <svg viewBox="0 0 24 24"><path d="M4 19 10 5l6 14M6.2 14h7.6M17 19v-7M14.5 12h5"/></svg>
+    </button>
+    <button class="icon-btn btn-theme" title="الوضع الليلي" aria-label="الوضع الليلي">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="game-progress"><span id="gameBar"></span></div>
+  <div class="wrap">
+    <!-- مثل لعبة «ترتيب الجمل»: الآيات على اليمين والخانات المرقّمة على اليسار -->
+    <div class="board surah-lines" id="lboard" data-theme="classic"></div>
+  </div>
+</section>
+
+<!-- ======================== الفوز ======================== -->
+<section id="win" class="screen">
+  <div class="win-wrap">
+    <div class="panel win-card">
+      <div class="win-emoji" id="winEmoji">🎉</div>
+      <h2 id="winTitle">أحسنت!</h2>
+      <p class="msg" id="winMsg"></p>
+      <div class="stars" id="winStars"></div>
+      <div class="win-stats">
+        <div class="win-stat"><span class="k">الوقت</span><span class="v" id="winTime">0:00</span></div>
+        <div class="win-stat"><span class="k">النقاط</span><span class="v" id="winScore">٠</span></div>
+      </div>
+      <div class="win-actions">
+        <button class="btn btn-primary" id="btnNextLevel">الصفحة التالية</button>
+        <button class="btn btn-ghost" id="btnReplay">إعادة الصفحة</button>
+        <button class="btn btn-ghost" id="btnHome">قائمة الصفحات</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/tests-common.js"></script>
+<script src="js/tests-surah.js"></script>
+</body>
+</html>
