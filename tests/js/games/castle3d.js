@@ -115,7 +115,9 @@ function castleScene() {
     ledges.forEach(l => tower && tower.remove(l.g));
     const list = keep && S.answers ? S.answers : mixAnswers(S.q, Infinity, S.collected);
     S.answers = list;
-    const off = Math.random() * Math.PI * 2, y = (level + 1) * CT.H - .9;
+    /* إن كان اللاعب ما زال يصعد فالدرجات فوق الطابق الذي سيصل إليه */
+    const lv = P.rise ? level + 1 : level;
+    const off = Math.random() * Math.PI * 2, y = (lv + 1) * CT.H - .9;
     ledges = list.map((a, k) => {
       const ang = off + k / list.length * Math.PI * 2;
       const g = new THREE.Group();
@@ -188,7 +190,9 @@ function castleScene() {
     if (P.rise) {
       P.rise -= dt;
       P.y += ((level + 1) * CT.H - P.y) * Math.min(1, dt * 5);
-      if (P.rise <= 0) { P.rise = 0; level++; P.y = level * CT.H; P.vy = 0; P.on = null; growTo(level + 2); tower.add(floorRing(K3.theme(), level * CT.H)); }
+      if (P.rise <= 0) { P.rise = 0; level++; P.y = level * CT.H; P.vy = 0; P.on = null; growTo(level + 2); tower.add(floorRing(K3.theme(), level * CT.H));
+        /* درجات السؤال الجديد وُضعت قبل الوصول؟ تُرفع إلى الطابق الجديد */
+        if (S.q && !S.answered && ledges.some(l => l.state !== 'gone' && l.y < level * CT.H)) placeLedges(true); }
     } else if (P.on) {
       P.y = P.on.y + .14;
       if (P.drop) { P.drop -= dt; if (P.drop <= 0) { P.drop = 0; P.on = null; P.vy = 2; } }
