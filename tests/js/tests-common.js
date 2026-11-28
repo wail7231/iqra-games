@@ -8,7 +8,7 @@ const toAr = n => String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
 
 /* نسخة الطالب (موقع GitHub): تختفي أزرار الرجوع إلى القوائم وأداة التحفيظ ونسخ الرابط */
 const TESTS_SITE = 'https://wail7231.github.io/iqra-games/';
-const IS_STUDENT_COPY = /[?&]student/.test(location.search) || (location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname));
+const IS_STUDENT_COPY = /[?&]student(=|&|$)/.test(location.search) || (location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname));
 if (IS_STUDENT_COPY) document.documentElement.classList.add('student-copy');
 /* زر «نسخ رابط الطالب» في صفحتي اختبار السورة والجزء */
 document.addEventListener('click', e => {
