@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx1utcagj8o",
+  "type": "maze3d",
+  "name": "تفسير2",
+  "desc": "",
+  "count": 1,
+  "updated": 1795958006913
+ },
+ {
   "id": "gmwlku9phll1",
   "type": "castle3d",
   "name": "قلقلة",
