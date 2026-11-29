@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwlkv06tyuw",
+  "type": "boat3d",
+  "name": "سورة العلق",
+  "desc": "",
+  "count": 1,
+  "updated": 1795991075969
+ },
+ {
   "id": "gmx1vcgr66ui",
   "type": "arena3d",
   "name": "سورة الماعون",
@@ -111,14 +119,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 3,
   "updated": 1795290975569
- },
- {
-  "id": "gmwlkv06tyuw",
-  "type": "boat3d",
-  "name": "سورة العلق",
-  "desc": "",
-  "count": 1,
-  "updated": 1795121403156
  },
  {
   "id": "gmwldc47ukg4",
