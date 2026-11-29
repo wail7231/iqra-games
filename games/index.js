@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx1vaacvs6m",
+  "type": "lane3d",
+  "name": "سورة قريش",
+  "desc": "",
+  "count": 2,
+  "updated": 1795958486517
+ },
+ {
   "id": "gmx1utcagj8o",
   "type": "maze3d",
   "name": "تفسير2",
