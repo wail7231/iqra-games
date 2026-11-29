@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx1vcgr66ui",
+  "type": "arena3d",
+  "name": "سورة الماعون",
+  "desc": "",
+  "count": 1,
+  "updated": 1795958635932
+ },
+ {
   "id": "gmx1vaacvs6m",
   "type": "lane3d",
   "name": "سورة قريش",
