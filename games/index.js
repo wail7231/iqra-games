@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmww5n8a0ztu",
+  "type": "arena3d",
+  "name": "اركان الاسلام",
+  "desc": "",
+  "count": 1,
+  "updated": 1796068124192
+ },
+ {
   "id": "gmwlkv06tyuw",
   "type": "boat3d",
   "name": "سورة العلق",
@@ -63,14 +71,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 1,
   "updated": 1795636186819
- },
- {
-  "id": "gmww5n8a0ztu",
-  "type": "arena3d",
-  "name": "اركان الاسلام",
-  "desc": "",
-  "count": 1,
-  "updated": 1795613083301
  },
  {
   "id": "gmwuow2ss55y",
