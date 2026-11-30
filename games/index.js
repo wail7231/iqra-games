@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx3x0mhchri",
+  "type": "castle3d",
+  "name": "المدود",
+  "desc": "",
+  "count": 3,
+  "updated": 1796082420985
+ },
+ {
   "id": "gmww5n8a0ztu",
   "type": "arena3d",
   "name": "اركان الاسلام",
