@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwlkt9t174a",
+  "type": "ski3d",
+  "name": "Pillars of Islam",
+  "desc": "",
+  "count": 1,
+  "updated": 1796159162824
+ },
+ {
   "id": "gmx56noh05vs",
   "type": "arena3d",
   "name": "Pillars of faith",
