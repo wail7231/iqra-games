@@ -19,7 +19,8 @@ window.__GAME__ = {
     "Sport",
     "Health",
     "finance"
-   ]
+   ],
+   "need": "all"
   },
   {
    "q": "Faith pillars only",
@@ -31,9 +32,10 @@ window.__GAME__ = {
    "wrong": [
     "praying",
     "fasting"
-   ]
+   ],
+   "need": "all"
   }
  ],
  "created": 1794952219388,
- "updated": 1794952314705
+ "updated": 1796162238456
 };

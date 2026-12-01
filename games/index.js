@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwl87gfw56x",
+  "type": "islands3d",
+  "name": "holy books",
+  "desc": "",
+  "count": 2,
+  "updated": 1796162238456
+ },
+ {
   "id": "gmwlkt9t174a",
   "type": "ski3d",
   "name": "Pillars of Islam",
@@ -159,14 +167,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 2,
   "updated": 1794952477368
- },
- {
-  "id": "gmwl87gfw56x",
-  "type": "islands3d",
-  "name": "holy books",
-  "desc": "",
-  "count": 2,
-  "updated": 1794952314705
  },
  {
   "id": "gmwiasn3b4rm",
