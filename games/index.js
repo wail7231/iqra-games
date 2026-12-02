@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx6s47zxs21",
+  "type": "ski3d",
+  "name": "احكام الميم الساكنة",
+  "desc": "",
+  "count": 3,
+  "updated": 1796255519444
+ },
+ {
   "id": "gmwl87gfw56x",
   "type": "islands3d",
   "name": "holy books",
