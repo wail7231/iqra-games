@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwuydyy6753",
+  "type": "balloon3d",
+  "name": "اقلاب + اخفاء شفوي",
+  "desc": "",
+  "count": 2,
+  "updated": 1796400617913
+ },
+ {
   "id": "gmx962jl12fg",
   "type": "archery",
   "name": "Harakat",
