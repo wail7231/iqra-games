@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx9bm0o8amz",
+  "type": "shoot3d",
+  "name": "Damma",
+  "desc": "",
+  "count": 1,
+  "updated": 1796409258952
+ },
+ {
   "id": "gmx9anhvvv6x",
   "type": "islands3d",
   "name": "Fatha",
