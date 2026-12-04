@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx9bpghth0g",
+  "type": "balloon3d",
+  "name": "Kasra",
+  "desc": "",
+  "count": 1,
+  "updated": 1796418914618
+ },
+ {
   "id": "gmx9bm0o8amz",
   "type": "shoot3d",
   "name": "Damma",
