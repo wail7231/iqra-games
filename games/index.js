@@ -145,14 +145,6 @@ window.__GAMES_INDEX__ = [
   "updated": 1795463513979
  },
  {
-  "id": "gmwsb4r8lec3",
-  "type": "arena3d",
-  "name": "سورة الاعلى",
-  "desc": "",
-  "count": 3,
-  "updated": 1795380578163
- },
- {
   "id": "gmwqyc4d1opk",
   "type": "arena3d",
   "name": "تفسير",
