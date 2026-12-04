@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx962jl12fg",
+  "type": "archery",
+  "name": "Harakat",
+  "desc": "",
+  "count": 4,
+  "updated": 1796400076224
+ },
+ {
   "id": "gmx6s47zxs21",
   "type": "ski3d",
   "name": "احكام الميم الساكنة",
