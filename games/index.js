@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx9a5loxwhg",
+  "type": "words",
+  "name": "سورة القدر",
+  "desc": "",
+  "count": 5,
+  "updated": 1796406720368
+ },
+ {
   "id": "gmx977jvs4yu",
   "type": "maze3d",
   "name": "مراجعة احكام التجويد",
