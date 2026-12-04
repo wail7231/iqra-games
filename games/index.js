@@ -161,14 +161,6 @@ window.__GAMES_INDEX__ = [
   "updated": 1795290975569
  },
  {
-  "id": "gmwldc47ukg4",
-  "type": "islands3d",
-  "name": "المعوذات",
-  "desc": "",
-  "count": 3,
-  "updated": 1795017765489
- },
- {
   "id": "gmw0lxrc0pfu",
   "type": "hangman",
   "name": "Reading 1",
