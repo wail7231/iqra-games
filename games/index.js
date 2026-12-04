@@ -209,14 +209,6 @@ window.__GAMES_INDEX__ = [
   "updated": 1794952477368
  },
  {
-  "id": "gmwiasn3b4rm",
-  "type": "lines",
-  "name": "سورة الليل",
-  "desc": "",
-  "count": 2,
-  "updated": 1794775317962
- },
- {
   "id": "gmwhumuk34s5",
   "type": "maze",
   "name": "general meaning for first 7 surahs",
@@ -255,14 +247,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 3,
   "updated": 1794346070679
- },
- {
-  "id": "gmw9wd6r3exr",
-  "type": "lines",
-  "name": "سورة الشمس",
-  "desc": "",
-  "count": 2,
-  "updated": 1794267340702
  },
  {
   "id": "gmw0nhjuhpuh",
