@@ -1,8 +1,8 @@
-/* لعبة «تفسير2» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
+/* لعبة «مراجعة احكام التجويد» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmx1utcagj8o",
  "type": "maze3d",
- "name": "تفسير2",
+ "name": "مراجعة احكام التجويد",
  "desc": "",
  "settings": {
   "font": "ui",
@@ -10,20 +10,47 @@ window.__GAME__ = {
  },
  "questions": [
   {
-   "q": "Chose every surah start with \nقل",
-   "correct": [
-    "الناس",
-    "الكافرون",
-    "الفلق"
-   ],
+   "q": "إنآ أعطيناك",
+   "correct": "is a disconnected mad",
    "wrong": [
-    "المسد",
-    "النصر",
-    "الكوثر"
-   ],
-   "need": "all"
+    "is a connected mad",
+    "is a natural mad"
+   ]
+  },
+  {
+   "q": "qalqalah letters must be .......",
+   "correct": "Silent",
+   "wrong": [
+    "Vowled",
+    "end of the word"
+   ]
+  },
+  {
+   "q": "silent noon and tanween has .... rules",
+   "correct": "4",
+   "wrong": [
+    "3",
+    "5",
+    "6"
+   ]
+  },
+  {
+   "q": "Idgham shafway has another name",
+   "correct": "Identical Idgham",
+   "wrong": [
+    "Idgham with ghunnah",
+    "Idgham without ghunnah"
+   ]
+  },
+  {
+   "q": "there are ......... letter for Ikhfaa",
+   "correct": "15",
+   "wrong": [
+    "6",
+    "1"
+   ]
   }
  ],
  "created": 1795957650808,
- "updated": 1795958006913
+ "updated": 1796401689920
 };

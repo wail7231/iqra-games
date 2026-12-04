@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx1utcagj8o",
+  "type": "maze3d",
+  "name": "مراجعة احكام التجويد",
+  "desc": "",
+  "count": 5,
+  "updated": 1796401689920
+ },
+ {
   "id": "gmwuorx0wsju",
   "type": "catapult3d",
   "name": "مراجعة احكام النون الساكنة والتنوين",
@@ -111,14 +119,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 2,
   "updated": 1795958486517
- },
- {
-  "id": "gmx1utcagj8o",
-  "type": "maze3d",
-  "name": "تفسير2",
-  "desc": "",
-  "count": 1,
-  "updated": 1795958006913
  },
  {
   "id": "gmwlku9phll1",
