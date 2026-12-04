@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwwjl2h9483",
+  "type": "arena3d",
+  "name": "علامات الوقف",
+  "desc": "",
+  "count": 6,
+  "updated": 1796401145873
+ },
+ {
   "id": "gmwuoqa0si4p",
   "type": "darts3d",
   "name": "انواع المد الطبيعي",
@@ -119,14 +127,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 1,
   "updated": 1795651784031
- },
- {
-  "id": "gmwwjl2h9483",
-  "type": "arena3d",
-  "name": "الاظهار",
-  "desc": "",
-  "count": 1,
-  "updated": 1795636504531
  },
  {
   "id": "gmwwjdjwjx6t",
