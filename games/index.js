@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmx9anhvvv6x",
+  "type": "islands3d",
+  "name": "Fatha",
+  "desc": "",
+  "count": 1,
+  "updated": 1796408876087
+ },
+ {
   "id": "gmx9a5loxwhg",
   "type": "words",
   "name": "سورة القدر",
