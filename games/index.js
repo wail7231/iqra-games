@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwuorx0wsju",
+  "type": "catapult3d",
+  "name": "مراجعة احكام النون الساكنة والتنوين",
+  "desc": "",
+  "count": 5,
+  "updated": 1796401412017
+ },
+ {
   "id": "gmwwjl2h9483",
   "type": "arena3d",
   "name": "علامات الوقف",
