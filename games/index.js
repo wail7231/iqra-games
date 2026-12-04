@@ -6,7 +6,7 @@ window.__GAMES_INDEX__ = [
   "name": "Fatha",
   "desc": "",
   "count": 1,
-  "updated": 1796408876087
+  "updated": 1796408903358
  },
  {
   "id": "gmx9a5loxwhg",
