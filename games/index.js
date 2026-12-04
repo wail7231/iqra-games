@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwuoqa0si4p",
+  "type": "darts3d",
+  "name": "انواع المد الطبيعي",
+  "desc": "",
+  "count": 3,
+  "updated": 1796400884457
+ },
+ {
   "id": "gmwuydyy6753",
   "type": "balloon3d",
   "name": "اقلاب + اخفاء شفوي",
