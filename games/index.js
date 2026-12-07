@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwuorx0wsju",
+  "type": "catapult3d",
+  "name": "مراجعة احكام النون الساكنة والتنوين",
+  "desc": "",
+  "count": 5,
+  "updated": 1796676082077
+ },
+ {
   "id": "gmxdik2hw78v",
   "type": "runner3d",
   "name": "الاخلاص",
@@ -63,14 +71,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 5,
   "updated": 1796401689920
- },
- {
-  "id": "gmwuorx0wsju",
-  "type": "catapult3d",
-  "name": "مراجعة احكام النون الساكنة والتنوين",
-  "desc": "",
-  "count": 5,
-  "updated": 1796401412017
  },
  {
   "id": "gmwwjl2h9483",
@@ -194,7 +194,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmwwjdjwjx6t",
-  "type": "sub3d",
+  "type": "boat3d",
   "name": "احكام الميم الساكنة",
   "desc": "",
   "count": 1,
@@ -202,7 +202,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmwuow2ss55y",
-  "type": "sub3d",
+  "type": "boat3d",
   "name": "اركان الايمان",
   "desc": "",
   "count": 1,
@@ -250,7 +250,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmwhumuk34s5",
-  "type": "maze",
+  "type": "maze3d",
   "name": "general meaning for first 7 surahs",
   "desc": "",
   "count": 5,
@@ -274,7 +274,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmwb7c24mj1n",
-  "type": "plane",
+  "type": "jet3d",
   "name": "Angels",
   "desc": "",
   "count": 3,
@@ -282,7 +282,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmwb77y9yiow",
-  "type": "maze",
+  "type": "maze3d",
   "name": "الملائكة",
   "desc": "",
   "count": 3,
@@ -322,7 +322,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmw0v6zuavoj",
-  "type": "plane",
+  "type": "jet3d",
   "name": "Intention",
   "desc": "",
   "count": 2,
@@ -330,7 +330,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmw15bbsdkpk",
-  "type": "maze",
+  "type": "maze3d",
   "name": "Loyalty",
   "desc": "",
   "count": 2,
@@ -338,7 +338,7 @@ window.__GAMES_INDEX__ = [
  },
  {
   "id": "gmw159ns60lt",
-  "type": "leaves",
+  "type": "islands3d",
   "name": "Faith levels",
   "desc": "",
   "count": 3,
