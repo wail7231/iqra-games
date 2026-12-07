@@ -607,6 +607,10 @@ async function pickFolder({ title = 'اختر المجلد', current, open, allo
     }
     function newFolderTile(nb) {
       let color = FOLDER_COLORS[(F.folders.length) % FOLDER_COLORS.length];
+      const div = document.createElement('div');
+      div.className = nb.className;
+      nb.replaceWith(div);
+      nb = div;
       nb.style.setProperty('--fc', color);
       nb.classList.add('editing');
       nb.innerHTML = `<span class="fc-icon">${BIG_FOLDER}</span><input class="inp" maxlength="60" placeholder="اسم المجلد">
