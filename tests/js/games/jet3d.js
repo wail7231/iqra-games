@@ -340,17 +340,21 @@ function jetScene() {
       spawnRow(Math.max(P.dist + 90, (S.lastRowD || P.dist) + K3.rnd(60, 80)));
   }
 
+
+  /* ما يمر بين المركبة والكاميرا يُخفى، حتى لا تظهر شجرة أو بناء أو بوابة في وجه اللاعب */
+  function camBlock(o, z) {
+    if (z < -1 || z > camera.position.z + 2) return false;
+    if (!o.userData.bb) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); b.min.sub(o.position); b.max.sub(o.position); o.userData.bb = b; }
+    const b = o.userData.bb, c = camera.position, p = o.position, m = 3.5;
+    return c.x > p.x + b.min.x - m && c.x < p.x + b.max.x + m && c.y > p.y + b.min.y - m && c.y < p.y + b.max.y + m;
+  }
   S.onTheme = th => {
     items.length = decos.length = parts.length = 0; lines = [];
     groundTex = K3.groundTexture(th, 10); groundTex.repeat.set(24, 24);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), K3.mat(th.ground, { map: groundTex }));
     ground.rotation.x = -Math.PI / 2; ground.position.z = -120; S.env.add(ground);
     riverTex = water(); riverTex.repeat.set(2, 40);
-    if (th.deco !== 'space' && th.deco !== 'paper') {
-      const river = new THREE.Mesh(new THREE.PlaneGeometry(12, 420), new THREE.MeshPhongMaterial({ color: th.dark ? '#1E3A6E' : '#FFFFFF', map: riverTex, shininess: 80, specular: new THREE.Color('#FFFFFF') }));
-      river.rotation.x = -Math.PI / 2; river.position.set(-4, .05, -120); S.env.add(river); S.river = river;
-      for (const s of [-1, 1]) { const bank = new THREE.Mesh(new THREE.PlaneGeometry(2, 420), M(th.ground2)); bank.rotation.x = -Math.PI / 2; bank.position.set(-4 + s * 7, .04, -120); S.env.add(bank); }
-    } else S.river = null;
+    S.river = null;   /* لا نهر ولا ممر مرسوم تحت الطائرة: أرض مفتوحة */
     K3.horizon(S, th, { radius: 150 });
     K3.weather(S, th, { w: 30, h: 24, d: 80, cz: -30 });
     for (let D = P.dist - 10; D < P.dist + J_VIEW; D += 4) addDeco(D + K3.rnd(-3, 3));
@@ -478,7 +482,7 @@ function jetScene() {
     if (riverTex) riverTex.offset.y += (v * dt + dt * 2) / (420 / 40);
     for (let i = decos.length - 1; i >= 0; i--) {
       const d = decos[i], z = P.dist - d.D;
-      d.g.position.z = z;
+      d.g.position.z = z; d.g.visible = !camBlock(d.g, z);
       if (d.g.userData.cloud) d.g.position.x += dt * .5;
       if (z > 20) { S.env.remove(d.g); decos.splice(i, 1); addDeco(d.D + J_VIEW + 20); }
     }
@@ -487,7 +491,7 @@ function jetScene() {
     items.forEach(it => {
       if (it.dead) return;
       const z = P.dist - it.D;
-      it.g.position.z = z; it.t += dt;
+      it.g.position.z = z; it.t += dt; if (it.kind !== 'row') it.g.visible = !camBlock(it.g, z);
       far = Math.max(far, it.D);
       if (it.kind === 'row') {
         it.rings.forEach(r => { r.userData.spin.rotation.z += dt * .6; if (r.userData.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 5; } if (r.userData.win) { if (r.scale.x < 1.5) r.scale.multiplyScalar(1 + dt * 1.2); else r.visible = false; } });

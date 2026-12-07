@@ -234,6 +234,14 @@ function raceScene() {
     S.env.add(g);
     return g;
   }
+
+  /* ما يمر بين المركبة والكاميرا يُخفى، حتى لا تظهر شجرة أو بناء أو بوابة في وجه اللاعب */
+  function camBlock(o, z) {
+    if (z < -1 || z > camera.position.z + 2) return false;
+    if (!o.userData.bb) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); b.min.sub(o.position); b.max.sub(o.position); o.userData.bb = b; }
+    const b = o.userData.bb, c = camera.position, p = o.position, m = 3.5;
+    return c.x > p.x + b.min.x - m && c.x < p.x + b.max.x + m && c.y > p.y + b.min.y - m && c.y < p.y + b.max.y + m;
+  }
   function place(obj, D, off = 0, y = 0, turn = true) {
     const z = C.dist - D;
     obj.position.set(roadX(D) + off, y, z);
@@ -517,7 +525,7 @@ function raceScene() {
     decos.forEach(d => {
       if (C.dist - d.D > 15) { S.env.remove(d.g); d.dead = true; addDeco(d.D + R_VIEW + 10, d.side); }
       else if (d.D - C.dist > R_VIEW + 30) { S.env.remove(d.g); d.dead = true; addDeco(d.D - R_VIEW - 20, d.side); }
-      else place(d.g, d.D, d.off, d.y, !d.g.userData.free);
+      else { place(d.g, d.D, d.off, d.y, !d.g.userData.free); d.g.visible = !camBlock(d.g, d.g.position.z); }
     });
     for (let i = decos.length - 1; i >= 0; i--) if (decos[i].dead) decos.splice(i, 1);
     S.ground.position.set(C.x, -.02, 0);
@@ -527,7 +535,7 @@ function raceScene() {
     items.forEach(it => {
       if (it.dead) return;
       if (it.kind === 'traffic' && live) it.D += it.vt * dt;
-      place(it.g, it.D, it.off, 0, true);
+      place(it.g, it.D, it.off, 0, true); it.g.visible = !camBlock(it.g, it.g.position.z);
       far = Math.max(far, it.D);
       const z = C.dist - it.D;
       if (it.kind === 'gate') {
