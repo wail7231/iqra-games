@@ -548,11 +548,11 @@ const FOLDER_COLORS = ['#C77D16', '#AB3920', '#C2457A', '#7A4FB0', '#4F6BBF', '#
 const folderColor = f => FOLDER_COLORS.includes(f.color) ? f.color : FOLDER_COLORS[0];
 const BIG_FOLDER = '<svg viewBox="0 0 64 52"><path class="back" d="M4 8a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path class="front" d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
 
-async function pickFolder({ title = 'اختر المجلد', current, allowRoot = false, exclude = new Set(), folders } = {}) {
+async function pickFolder({ title = 'اختر المجلد', current, open, allowRoot = false, exclude = new Set(), folders } = {}) {
   const F = folders || await loadFolders();
   const byId = id => F.folders.find(f => f.id === id);
   const kids = p => F.folders.filter(f => (f.parent || null) === p).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  let at = current && byId(current) ? (byId(current).parent || null) : null;   // المجلد المعروض الآن
+  let at = open && byId(open) ? open : current && byId(current) ? (byId(current).parent || null) : null;   // المجلد المعروض الآن
   return new Promise(resolve => {
     const ov = document.createElement('div');
     ov.className = 'fp-overlay';
@@ -634,4 +634,13 @@ async function pickFolder({ title = 'اختر المجلد', current, allowRoot 
     document.body.appendChild(ov);
     paint();
   });
+}
+
+/* قبل حفظ لعبة ليست في مجلد: يجب اختيار أحد مجلدات المعلم. يعيد دالة تُستدعى بعد الحفظ، أو null عند الإلغاء */
+async function askGameFolder(id, open) {
+  const F = await loadFolders();
+  if (F.games[id] && F.folders.some(f => f.id === F.games[id])) return async () => {};
+  const to = await pickFolder({ title: 'احفظ اللعبة في مجلد', open, folders: F });
+  if (!to) return null;
+  return async () => { F.games[id] = to; await saveFolders(F); };
 }
