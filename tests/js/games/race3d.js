@@ -344,9 +344,9 @@ function raceScene() {
     g.userData.flames.forEach(f => { f.visible = false; });
     return g;
   }
-  function spawnSet(D0) {
+  function spawnSet(D0, D1 = D0 + 40) {
     /* بين البوابات: مجموعات من العوائق والمكافآت على عرض الطريق */
-    for (let D = D0; D < D0 + 40; D += K3.rnd(11, 17)) {
+    for (let D = D0; D < D1; D += K3.rnd(11, 17)) {
       const r = Math.random(), off = K3.rnd(-RW + 1.5, RW - 1.5);
       let g, kind, w = 1;
       if (r < .26) { kind = 'cones'; g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = cone(); c.position.x = (i - 1.5) * 1.1; g.add(c); } w = 2.6; }
@@ -370,7 +370,7 @@ function raceScene() {
     S.lastOff = off;
     const g = gate(a);
     S.env.add(g);
-    if (S.lastGateD != null && D - S.lastGateD > 40) spawnSet(S.lastGateD + 14);
+    if (S.lastGateD != null && D - S.lastGateD > 36) spawnSet(S.lastGateD + 14, D - 14);
     items.push({ kind: 'gate', g, D, off, q: S.q, done: false });
     S.lastGateD = D;
   }
