@@ -6,7 +6,7 @@ window.__GAMES_INDEX__ = [
   "name": "سورة البينة",
   "desc": "",
   "count": 8,
-  "updated": 1796671676855
+  "updated": 1796672145527
  },
  {
   "id": "gmx9bpghth0g",
