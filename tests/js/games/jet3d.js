@@ -228,7 +228,7 @@ function jetScene() {
     else if (r < .72) { g = K3.cloud(K3.rnd(1.8, 3.2), th.dark ? '#4A5A90' : '#FFFFFF', .9); x = K3.rnd(-40, 40); g.position.y = K3.rnd(24, 34); g.userData.cloud = true; }
     else { g = K3.prop(th, K3.rnd(2, 3.4)); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 7, 66);   /* الأشجار والبيوت خارج مجال الطيران، فلا تخترقها الطائرة */ }
     g.position.x = x;
-    S.env.add(g);
+    g.position.z = -9999; S.env.add(g);   /* يولد بعيدًا جدًا حتى يُوضع في مكانه في الإطار التالي، فلا يظهر لحظة عند الطائرة */
     decos.push({ g, D });
   }
 
@@ -311,7 +311,7 @@ function jetScene() {
       else if (r < .78) { kind = 'arch'; g = arch(th); x = K3.rnd(-J_X + 9, J_X - 9); y = 0; }
       else { kind = 'turbo'; g = turboOrb(); }
       g.position.set(x, y, 0);
-      S.env.add(g);
+      g.position.z = -9999; S.env.add(g);
       items.push({ kind, g, D, x, y, done: false, t: Math.random() * 6 });
     }
   }
@@ -330,7 +330,7 @@ function jetScene() {
     S.lastRing = [x, y];
     const row = { kind: 'row', D, q: S.q, rings: [], done: false, g: new THREE.Group() };
     const rg = ring(a, th); rg.position.set(x, y, 0); row.g.add(rg); row.rings.push(rg);
-    S.env.add(row.g);
+    row.g.position.z = -9999; S.env.add(row.g);
     if (S.lastRowD != null && D - S.lastRowD > 40) spawnSet(S.lastRowD + 18, D - 18);
     items.push(row);
     S.lastRowD = D;

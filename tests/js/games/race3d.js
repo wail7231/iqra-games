@@ -291,7 +291,7 @@ function raceScene() {
     else if (r < .24) { g = lamp(th); off = side * (RW + RAIL + 1.2); g.scale.x = side; }
     else if (r < .3) { const c = roadSlope(D + 20); g = arrowSign(c > 0 ? 1 : -1, th); off = side * (RW + RAIL + 1.6); }
     else { { const sc = K3.rnd(1.1, 1.8); g = K3.prop(th, sc); off = side * K3.rnd(RW + RAIL + 3.5 + sc * 2.2, RW + 34); } g.userData.free = true; }
-    S.env.add(g);
+    g.position.z = -9999; S.env.add(g);   /* يولد بعيدًا جدًا حتى يُوضع في مكانه في الإطار التالي، فلا يظهر لحظة عند السيارة */
     decos.push({ g, D, off, y, side });
   }
   const ARCH = 2.7;   // نصف عرض بوابة الإجابة
@@ -368,7 +368,7 @@ function raceScene() {
       else if (r < .7) { kind = 'traffic'; g = trafficCar(); w = 1.3; }
       else if (r < .8) { kind = 'ramp'; g = ramp(); w = 1.9; }
       else { kind = 'turbo'; g = turboCan(); w = 1.2; }
-      S.env.add(g);
+      g.position.z = -9999; S.env.add(g);
       items.push({ kind, g, D, off, w, done: false, vt: kind === 'traffic' ? K3.rnd(14, 20) : 0 });
     }
   }
@@ -382,7 +382,7 @@ function raceScene() {
     const off = opts[Math.floor(Math.random() * opts.length)];
     S.lastOff = off;
     const g = gate(a);
-    S.env.add(g);
+    g.position.z = -9999; S.env.add(g);
     if (S.lastGateD != null && D - S.lastGateD > 36) spawnSet(S.lastGateD + 14, D - 14);
     items.push({ kind: 'gate', g, D, off, q: S.q, done: false });
     S.lastGateD = D;
