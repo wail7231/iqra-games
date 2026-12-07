@@ -12,7 +12,7 @@ const R_VIEW = 170;           // مدى الرؤية
 const R_MAX = 42, R_TURBO = 64, R_REV = -9;
 
 /* مسار الطريق: منعطفات ناعمة متداخلة */
-const roadX = d => 11 * Math.sin(d / 95) + 6 * Math.sin(d / 41 + 1.3) + 2.5 * Math.sin(d / 17);
+const roadX = d => 16 * Math.sin(d / 170) + 7 * Math.sin(d / 73 + 1.3) - 7 * Math.sin(1.3);
 const roadSlope = d => (roadX(d + .5) - roadX(d - .5));
 
 /* سيارة كل قالب */
