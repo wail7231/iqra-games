@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxdik2hw78v",
+  "type": "runner3d",
+  "name": "الاخلاص",
+  "desc": "",
+  "count": 2,
+  "updated": 1796673276005
+ },
+ {
   "id": "gmxdnw1kqdyh",
   "type": "words",
   "name": "سورة البينة",
