@@ -6,8 +6,19 @@
 'use strict';
 
 let RUN = null;
-const RUN_W = 7;              // نصف عرض الممر
-const RUN_FAR = 150;          // أبعد نقطة تظهر فيها الأشياء
+const RUN_W = 13;             // نصف عرض المنطقة التي تظهر فيها الإجابات والعقبات
+const RUN_FREE = 18.5;        // أقصى ما يبتعد إليه البطل يمينًا ويسارًا (بعدها تبدأ التلال)
+const RUN_FAR = 170;          // أبعد نقطة تظهر فيها الأشياء
+const RING_R = 2.05;          // نصف قطر حلقة الإجابة
+/* ارتفاع الأرض عند (x، المسافة المقطوعة w): تلال ووديان ناعمة، وجوانب ترتفع كالسفوح */
+function runH(x, w) {
+  const ax = Math.abs(x);
+  let h = 4.2 * Math.sin(w * .017) + 2.3 * Math.sin(w * .043 + x * .035 + 1.7) + .8 * Math.sin(w * .11 + 2.3) * Math.cos(x * .13);
+  const e = Math.min(1, Math.max(0, ax - 16) / 26);
+  h += 11 * (1 - Math.cos(e * Math.PI)) / 2;
+  if (ax > 30) h += Math.min(1, (ax - 30) / 30) * (3 + 3 * Math.sin(w * .03 + x * .07));
+  return h;
+}
 const RUN_MAX = 52;           // أقصى سرعة للجري
 const RUN_BOOST = 74;         // سرعة الدفعة
 
@@ -47,14 +58,17 @@ function runStyles() {
 
 function runScene() {
   runStyles();
-  const S = K3.create({ fov: 62, fogNear: 55, fogFar: RUN_FAR + 15, ratio: .6 });
+  const S = K3.create({ fov: 62, fogNear: 80, fogFar: RUN_FAR + 25, ratio: .6 });
   const { scene, camera } = S;
   const joy = K3.joystick(S);
   const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0 };
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
   S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
-  let world, sky, groundMat, groundTex, pathMat, pathTex, man, legsBlur, shadow, lines = [], petals, biome, nextBiome = 0, biomeAt = 0;
+  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0;
+  const gc1 = new THREE.Color(), gc2 = new THREE.Color();
+  /* ارتفاع الأرض عند نقطة في المشهد (z سالب = أمام البطل) */
+  const gy = (x, z) => runH(x, P.dist - z);
   const cache = {};
 
   /* ---------- واجهة: عدّاد السرعة، اسم الطبيعة، أزرار اللمس ---------- */
