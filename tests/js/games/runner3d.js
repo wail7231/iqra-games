@@ -763,6 +763,9 @@ function runScene() {
         it.rings.forEach(r => {
           const u = r.userData;
           u.tor.rotation.z += dt * 1.5; u.glow.material.opacity = .25 + Math.sin(S.t * 4) * .1;
+          /* اللافتة البعيدة تكبر لتُقرأ من بعيد، وتعود لحجمها كلما اقترب البطل */
+          const ps = Math.max(1, Math.min(2.3, 1 + (-it.z - 25) / 50));
+          u.plate.scale.setScalar(ps); u.plate.position.y = RING_R + .8 + .95 * ps;
           if (u.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 6; }
           if (u.win) { r.position.y += dt * 3; if (r.scale.x < 1.5) r.scale.multiplyScalar(1 + dt * .8); else r.visible = false; }
         });
