@@ -337,8 +337,7 @@ function runScene() {
     }
     c.needsUpdate = true;
     if (scene.fog) scene.fog.color.copy(bot);
-    groundMat.color.lerp(new THREE.Color(b.ground), k);
-    pathMat.color.lerp(new THREE.Color(b.path), k);
+    gc1.lerp(new THREE.Color(b.ground), k); gc2.lerp(new THREE.Color(b.ground2), k);
     if (petals) petals.material.color.lerp(new THREE.Color(b.fx), k);
   }
   function grassTexture() {
@@ -375,22 +374,23 @@ function runScene() {
     const start = RUN_BIOMES.findIndex(b => b.id === (RUN_START[Play.cfg.theme] || 'meadow'));
     setBiome(Math.max(0, start), false);
     sky = makeSky(); S.env.add(sky);
-    groundTex = grassTexture(); groundTex.repeat.set(30, 40);
-    groundMat = K3.mat(biome.ground, { map: groundTex });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 260), groundMat);
-    ground.rotation.x = -Math.PI / 2; ground.position.z = -110; S.env.add(ground);
-    pathTex = dirtTexture(); pathTex.repeat.set(2, 30);
-    pathMat = K3.mat(biome.path, { map: pathTex });
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(RUN_W * 2 + 1, 260), pathMat);
-    path.rotation.x = -Math.PI / 2; path.position.set(0, .02, -110); S.env.add(path);
-    for (const sx of [-1, 1]) {
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(.3, .12, 260), M('#8A7A62'));
-      edge.position.set(sx * (RUN_W + .6), .05, -110); S.env.add(edge);
-    }
+    /* أرض مفتوحة بلا ممر: شبكة تتشكل تلالًا ووديانًا وتتحرك مع الجري، بألوان متبقعة */
+    groundTex = grassTexture(); groundTex.repeat.set(36, 34);
+    groundMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF', map: groundTex, vertexColors: true });
+    groundGeo = new THREE.PlaneGeometry(220, 300, 72, 100);
+    groundGeo.rotateX(-Math.PI / 2); groundGeo.translate(0, 0, -130);
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(groundGeo.attributes.position.count * 3), 3));
+    S.env.add(new THREE.Mesh(groundGeo, groundMat));
+    gc1.set(biome.ground); gc2.set(biome.ground2);
+    shapeGround();
     sky.userData.top.set(biome.sky[0]); sky.userData.bot.set(biome.sky[1]);
     paintSky(1);
-    K3.horizon(S, K3.THEMES.garden, { radius: 128, y: -1 });
-    for (let z = 8; z > -RUN_FAR; z -= 6) { addDeco(z + K3.rnd(-2, 2), -1); addDeco(z + K3.rnd(-2, 2), 1); if (Math.random() < .7) addDeco(z, Math.random() < .5 ? -1 : 1, true); }
+    K3.horizon(S, K3.THEMES.garden, { radius: 150, y: 4 });
+    for (let z = 8; z > -RUN_FAR; z -= 5) {
+      addDeco(z + K3.rnd(-2, 2), -1, 'edge'); addDeco(z + K3.rnd(-2, 2), 1, 'edge');
+      if (Math.random() < .6) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
+      addDeco(z + K3.rnd(-2, 2), 0, 'mid'); if (Math.random() < .5) addDeco(z + K3.rnd(-2, 2), 0, 'mid');
+    }
     /* البطل */
     man = stickman(); man.scale.setScalar(1.15); world.add(man);
     shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25, depthWrite: false }));
