@@ -199,7 +199,7 @@ const K3 = (() => {
     let last = performance.now();
     function frame(now) {
       if (!wrap.isConnected) { renderer.dispose(); return; }
-      const raw = now - last, dt = Math.min(.04, raw / 1000);
+      const raw = now - last, dt = Math.max(0, Math.min(.04, raw / 1000));
       last = now;
       /* اللعبة خارج الشاشة أو الصفحة مخفية: لا رسم (توفير للبطارية والمعالج) */
       if (document.hidden || !S.onScreen) { requestAnimationFrame(frame); return; }
