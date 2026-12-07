@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxdnw1kqdyh",
+  "type": "words",
+  "name": "سورة البينة",
+  "desc": "",
+  "count": 8,
+  "updated": 1796671676855
+ },
+ {
   "id": "gmx9bpghth0g",
   "type": "balloon3d",
   "name": "Kasra",
