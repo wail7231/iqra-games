@@ -881,7 +881,7 @@ function runScene() {
 
   let shake = 0, ghostT = 0, manY = 0, camY = 3;
   const tmpV = new THREE.Vector3();
-  S._decos = decos;
+
   S.onFrame = dt => {
     if (!world) return;
     const live = S.started && !Play.finished;
