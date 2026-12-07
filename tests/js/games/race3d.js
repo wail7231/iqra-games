@@ -9,6 +9,7 @@ let RACE = null;
 const RW = 8;                 // نصف عرض الطريق
 const SEG = 4;                // طول قطعة الطريق
 const R_VIEW = 170;           // مدى الرؤية
+const RAIL = 2.8;              // حاجز الحماية: السيارة لا تخرج أبعد منه، والزينة كلها خلفه
 const R_MAX = 42, R_TURBO = 64, R_REV = -9;
 
 /* مسار الطريق: منعطفات ناعمة متداخلة */
@@ -224,6 +225,11 @@ function raceScene() {
       const edge = new THREE.Mesh(G('edge', () => new THREE.PlaneGeometry(.18, SEG + .35)), M('#FFFFFF'));
       edge.rotation.x = -Math.PI / 2; edge.position.set(s * (RW - .45), .015, 0); g.add(edge);
     }
+    for (const s of [-1, 1]) {
+      const post = new THREE.Mesh(G('grp', () => new THREE.BoxGeometry(.14, .8, .14)), M('#8A939E')); post.position.set(s * (RW + RAIL), .4, 0); g.add(post);
+      const rail = new THREE.Mesh(G('grr', () => new THREE.BoxGeometry(.1, .32, SEG + .05)), shiny('#C9D1D9')); rail.position.set(s * (RW + RAIL), .68, 0); g.add(rail);
+      if (i % 3 === 0) { const ref = new THREE.Mesh(G('grf', () => new THREE.BoxGeometry(.12, .12, .3)), new THREE.MeshBasicMaterial({ color: s < 0 ? '#FF5252' : '#FFD54F' })); ref.position.set(s * (RW + RAIL - .06), .68, 0); g.add(ref); }
+    }
     if (i % 2 === 0) { const dash = new THREE.Mesh(G('dash', () => new THREE.PlaneGeometry(.22, SEG * .55)), M(th.gold)); dash.rotation.x = -Math.PI / 2; dash.position.y = .016; g.add(dash); }
     S.env.add(g);
     return g;
@@ -268,31 +274,27 @@ function raceScene() {
     const th = K3.theme();
     const r = Math.random();
     let g, off, y = 0;
-    if (r < .07) { g = grandstand(th); off = side * (RW + 7); }
-    else if (r < .24) { g = lamp(th); off = side * (RW + 1.6); g.scale.x = side; }
-    else if (r < .3) { const c = roadSlope(D + 20); g = arrowSign(c > 0 ? 1 : -1, th); off = side * (RW + 2.2); }
-    else { g = K3.prop(th, K3.rnd(1.2, 2)); off = side * K3.rnd(RW + 4, RW + 30); g.userData.free = true; }
+    if (r < .07) { g = grandstand(th); off = side * (RW + 10); }
+    else if (r < .24) { g = lamp(th); off = side * (RW + RAIL + 1.2); g.scale.x = side; }
+    else if (r < .3) { const c = roadSlope(D + 20); g = arrowSign(c > 0 ? 1 : -1, th); off = side * (RW + RAIL + 1.6); }
+    else { g = K3.prop(th, K3.rnd(1.2, 2)); off = side * K3.rnd(RW + RAIL + 4, RW + 32); g.userData.free = true; }
     S.env.add(g);
     decos.push({ g, D, off, y, side });
   }
-  function gate(answers) {
-    const th = K3.theme(), g = new THREE.Group(), n = answers.length, w = RW * 2 / n;
+  const ARCH = 2.7;   // نصف عرض بوابة الإجابة
+  function gate(a) {
+    const th = K3.theme(), g = new THREE.Group();
     const metal = shiny(th.wall2);
-    for (let k = 0; k <= n; k++) {
-      const x = -RW + k * w;
-      const p = new THREE.Mesh(G('gp', () => new THREE.BoxGeometry(.45, 5.4, .45)), metal); p.position.set(x, 2.7, 0); g.add(p);
-      const base = new THREE.Mesh(G('gb', () => new THREE.BoxGeometry(.8, .4, .8)), M('#3A3F48')); base.position.set(x, .2, 0); g.add(base);
-      const l = sprite(th.gold, .9, .9, true); l.position.set(x, 5.5, .3); g.add(l);
+    for (const x of [-ARCH, ARCH]) {
+      const p = new THREE.Mesh(G('gp', () => new THREE.BoxGeometry(.45, 5.6, .45)), metal); p.position.set(x, 2.8, 0); g.add(p);
+      const base = new THREE.Mesh(G('gb', () => new THREE.BoxGeometry(.9, .4, .9)), M('#3A3F48')); base.position.set(x, .2, 0); g.add(base);
+      const l = sprite(th.gold, 1, .9, true); l.position.set(x, 5.7, .3); g.add(l);
     }
-    const beam = new THREE.Mesh(G('gbeam', () => new THREE.BoxGeometry(RW * 2 + .5, .5, .5)), metal); beam.position.y = 5.4; g.add(beam);
-    const slots = answers.map((a, k) => {
-      const cx = -RW + w * (k + .5);
-      const pl = K3.plate(a.t, Math.min(4.2, w - .7), 1.1, { px: 70 }); pl.position.set(cx, 4.3, .3); g.add(pl);
-      /* شريط ضوئي على الأرض يوضح الفتحة */
-      const lane = new THREE.Mesh(G('gl' + n, () => new THREE.PlaneGeometry(w - .8, 2.4)), new THREE.MeshBasicMaterial({ color: th.gold, transparent: true, opacity: .25, depthWrite: false })); lane.rotation.x = -Math.PI / 2; lane.position.set(cx, .03, 0); g.add(lane);
-      return { a, cx, w, pl, lane };
-    });
-    g.userData.slots = slots;
+    const beam = new THREE.Mesh(G('gbeam', () => new THREE.BoxGeometry(ARCH * 2 + .5, .5, .5)), metal); beam.position.y = 5.5; g.add(beam);
+    /* لافتة كبيرة فوق البوابة تُقرأ من بعيد */
+    const pl = K3.plate(a.t, 6.4, 1.9, { px: 110 }); pl.position.set(0, 7.2, .2); g.add(pl);
+    const lane = new THREE.Mesh(G('gl', () => new THREE.PlaneGeometry(ARCH * 2 - .6, 3)), new THREE.MeshBasicMaterial({ color: th.gold, transparent: true, opacity: .25, depthWrite: false })); lane.rotation.x = -Math.PI / 2; lane.position.set(0, .03, 0); g.add(lane);
+    g.userData = { a, pl, lane };
     return g;
   }
 
@@ -344,7 +346,7 @@ function raceScene() {
   }
   function spawnSet(D0) {
     /* بين البوابات: مجموعات من العوائق والمكافآت على عرض الطريق */
-    for (let D = D0; D < D0 + 70; D += K3.rnd(10, 16)) {
+    for (let D = D0; D < D0 + 40; D += K3.rnd(11, 17)) {
       const r = Math.random(), off = K3.rnd(-RW + 1.5, RW - 1.5);
       let g, kind, w = 1;
       if (r < .26) { kind = 'cones'; g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = cone(); c.position.x = (i - 1.5) * 1.1; g.add(c); } w = 2.6; }
@@ -361,11 +363,21 @@ function raceScene() {
     if (!S.queue || S.queue.q !== S.q || !S.queue.list.length) S.queue = { q: S.q, list: shuffle(mixAnswers(S.q, Infinity, S.collected)) };
     S.queue.list = S.queue.list.filter(a => !S.collected.includes(a.t));
     if (!S.queue.list.length) S.queue.list = shuffle(mixAnswers(S.q, Infinity, S.collected));
-    const n = Math.min(S.queue.list.length, Math.random() < .5 ? 2 : 3);
-    const g = gate(S.queue.list.splice(0, n));
+    const a = S.queue.list.shift();
+    /* موضع جانبي عشوائي بعيد عن البوابة السابقة */
+    const opts = [-4.8, -2.4, 0, 2.4, 4.8].filter(x => S.lastOff == null || Math.abs(x - S.lastOff) >= 3);
+    const off = opts[Math.floor(Math.random() * opts.length)];
+    S.lastOff = off;
+    const g = gate(a);
     S.env.add(g);
-    items.push({ kind: 'gate', g, D, off: 0, q: S.q, done: false });
-    spawnSet(D - 80);
+    if (S.lastGateD != null && D - S.lastGateD > 40) spawnSet(S.lastGateD + 14);
+    items.push({ kind: 'gate', g, D, off, q: S.q, done: false });
+    S.lastGateD = D;
+  }
+  /* بوابات متتابعة على مسافات مختلفة: ثلاث أمام السيارة دائمًا */
+  function fillGates() {
+    while (items.filter(it => it.kind === 'gate' && !it.done && !it.dead && it.q === S.q).length < 3)
+      spawnGate(Math.max(C.dist + 70, (S.lastGateD || C.dist) + K3.rnd(52, 72)));
   }
 
   S.onTheme = th => {
@@ -384,7 +396,8 @@ function raceScene() {
     S.carShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.6), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false }));
     S.carShadow.rotation.x = -Math.PI / 2; S.env.add(S.carShadow);
     for (let i = 0; i < 36; i++) { const l = new THREE.Mesh(G('line', () => new THREE.BoxGeometry(.03, .03, 1)), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false })); resetLine(l, true); S.env.add(l); lines.push(l); }
-    if (S.q && !S.answered) spawnGate(C.dist + 120);
+    S.lastGateD = null;
+    if (S.q && !S.answered) fillGates();
   };
   function resetLine(l, any) {
     const a = Math.random() * Math.PI * 2, r = K3.rnd(3, 8);
@@ -418,9 +431,9 @@ function raceScene() {
   function passGate(it) {
     it.done = true;
     if (it.q !== S.q || S.answered || Play.roundDone) return;
-    const u = C.x - roadX(it.D);
-    const slot = it.g.userData.slots.find(s => Math.abs(u - s.cx) < s.w / 2 - .2);
-    if (!slot) return;
+    const u = C.x - roadX(it.D) - it.off;
+    if (Math.abs(u) > ARCH - .3) return;          // مرّ بجانبها
+    const slot = { a: it.g.userData.a, cx: 0, pl: it.g.userData.pl, lane: it.g.userData.lane };
     const a = slot.a, wp = new THREE.Vector3(slot.cx, 4.3, 0); it.g.localToWorld(wp);
     if (a.ok) {
       slot.lane.material.color.set('#4CAF50'); slot.lane.material.opacity = .6; K3.tint(slot.pl, '#4CAF50', .5);
@@ -445,7 +458,8 @@ function raceScene() {
     S.need = needAll(q) ? answersOf(q).length : 1;
     if (!car) return;
     items.filter(it => it.kind === 'gate' && !it.done).forEach(it => { S.env.remove(it.g); it.dead = true; });
-    spawnGate(C.dist + 120);
+    S.lastGateD = null;
+    fillGates();
   };
 
   S.onFrame = dt => {
@@ -472,7 +486,12 @@ function raceScene() {
     C.dist += fwd;
     C.x += C.v * Math.sin(C.h) * dt;
     const cx = roadX(C.dist);
-    C.x = Math.max(cx - RW - 9, Math.min(cx + RW + 9, C.x));
+    const lim = RW + RAIL - 1.2;
+    if (Math.abs(C.x - cx) > lim) {
+      C.x = cx + Math.sign(C.x - cx) * lim;
+      const away = Math.sign(C.x - cx) * Math.sin(C.h) > 0;
+      if (away) { C.h *= .7; C.v *= 1 - dt * 1.5; if (C.v > 12 && Math.random() < .3) smoke(C.x, .5, 0, '#FFD180', .5); }
+    }
     C.off = Math.abs(C.x - cx) > RW + .4;
     if (C.y > 0 || C.vy > 0) { C.vy -= 24 * dt; C.y = Math.max(0, C.y + C.vy * dt); if (C.y === 0) { C.vy = 0; FX.play('tick'); smoke(C.x, .3, 1.5, '#CFCFCF', 1.2); } }
     /* السيارة */
@@ -512,7 +531,7 @@ function raceScene() {
       far = Math.max(far, it.D);
       const z = C.dist - it.D;
       if (it.kind === 'gate') {
-        it.g.userData.slots.forEach(s => { if (s.lane.material.color.getHexString() !== '4caf50' && s.lane.material.color.getHexString() !== 'c0392b') s.lane.material.opacity = .18 + Math.sin(S.t * 5) * .08; });
+        { const ln = it.g.userData.lane, h = ln.material.color.getHexString(); if (h !== '4caf50' && h !== 'c0392b') ln.material.opacity = .18 + Math.sin(S.t * 5) * .08; }
         if (!it.done && z >= 0) passGate(it);
         return;
       }
@@ -533,7 +552,7 @@ function raceScene() {
       if (it.cool) { it.cool -= dt; if (it.cool <= 0) { it.cool = 0; } else it.done = true; }
     });
     for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.dead || C.dist - it.D > 30 || (it.fly && it.g.position.y < -8)) { S.env.remove(it.g); items.splice(i, 1); } }
-    if (live && S.q && !S.answered && !Play.roundDone && items.filter(it => it.kind === 'gate' && !it.done && !it.dead && it.q === S.q).length < 2) spawnGate(Math.max(C.dist + 140, far + 90));
+    if (live && S.q && !S.answered && !Play.roundDone && true) fillGates();
     /* الدخان */
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i]; p.life -= dt; const k = Math.max(0, p.life / p.max);
