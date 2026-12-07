@@ -434,7 +434,7 @@ function raceScene() {
     const u = C.x - roadX(it.D) - it.off;
     if (Math.abs(u) > ARCH - .3) return;          // مرّ بجانبها
     const slot = { a: it.g.userData.a, cx: 0, pl: it.g.userData.pl, lane: it.g.userData.lane };
-    const a = slot.a, wp = new THREE.Vector3(slot.cx, 4.3, 0); it.g.localToWorld(wp);
+    const a = slot.a, wp = new THREE.Vector3(0, 7.2, 0); it.g.localToWorld(wp);
     if (a.ok) {
       slot.lane.material.color.set('#4CAF50'); slot.lane.material.opacity = .6; K3.tint(slot.pl, '#4CAF50', .5);
       C.charges = Math.min(3, C.charges + 1);
