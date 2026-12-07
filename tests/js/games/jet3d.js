@@ -322,9 +322,11 @@ function jetScene() {
     S.queue.list = S.queue.list.filter(a => !S.collected.includes(a.t));
     if (!S.queue.list.length) S.queue.list = shuffle(mixAnswers(S.q, Infinity, S.collected));
     const a = S.queue.list.shift();
-    let x, y, tries = 0;
-    do { x = K3.rnd(-J_X + 5, J_X - 5); y = K3.rnd(J_Y0 + 3, J_Y1 - 5); tries++; }
-    while (S.lastRing && Math.hypot(x - S.lastRing[0], y - S.lastRing[1]) < 9 && tries < 20);
+    /* بعيدة عن السابقة بما يكفي لتتغير، وقريبة بما يكفي ليُلحق بها بين حلقتين */
+    const L = S.lastRing || [P.x, P.y];
+    let x, y, tries = 0, d;
+    do { x = K3.rnd(-J_X + 5, J_X - 5); y = K3.rnd(J_Y0 + 3, J_Y1 - 5); d = Math.hypot(x - L[0], y - L[1]); tries++; }
+    while ((d < 8 || d > 17) && tries < 40);
     S.lastRing = [x, y];
     const row = { kind: 'row', D, q: S.q, rings: [], done: false, g: new THREE.Group() };
     const rg = ring(a, th); rg.position.set(x, y, 0); row.g.add(rg); row.rings.push(rg);
