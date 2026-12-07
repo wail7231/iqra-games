@@ -511,7 +511,7 @@ function runScene() {
     const kind = Math.random() < .55 ? 'flags' : 'arch';
     const pole = (x, h, H, c) => { const p = new THREE.Mesh(G('gpole' + H, () => new THREE.CylinderGeometry(.14, .18, H, 8)), M(c)); p.position.set(x, h + H / 2, 0); g.add(p); const k = new THREE.Mesh(G('gknob', () => new THREE.SphereGeometry(.24, 10, 8)), M('#F7C948')); k.position.set(x, h + H + .1, 0); g.add(k); };
     if (kind === 'flags') {
-      const H = 8.5; pole(-X, hL, H, '#8A5A34'); pole(X, hR, H, '#8A5A34');
+      const H = 11.5; pole(-X, hL, H, '#8A5A34'); pole(X, hR, H, '#8A5A34');
       const cols = (b.id === 'winter' ? ['#D62828', '#FFFFFF', '#2E7D5B', '#F7C948'] : (b.flowers || []).concat(['#D62828', '#1E6FD9', '#F7C948', '#2EAD6B']));
       const a = new THREE.Vector3(-X, hL + H - .2, 0), c = new THREE.Vector3(X, hR + H - .2, 0), m = a.clone().add(c).multiplyScalar(.5); m.y -= 1.6;
       const curve = new THREE.QuadraticBezierCurve3(a, m, c);
