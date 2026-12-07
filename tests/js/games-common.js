@@ -590,7 +590,7 @@ async function pickFolder({ title = 'اختر المجلد', current, allowRoot 
         const b = tile('fp-here', here ? folderColor(here) : '#8A7B66',
           `<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span></span>`);
         b.querySelector('span').textContent = here ? `هنا: ${here.name}` : 'كل الألعاب';
-        b.disabled = (at || null) === (current === undefined ? '\u0000' : current);
+        b.disabled = current !== undefined && (at || null) === current;
         b.addEventListener('click', () => close(at || null));
       }
       for (const f of kids(at)) {
