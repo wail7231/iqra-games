@@ -216,11 +216,12 @@ function jetScene() {
   function ring(a, th) {
     const g = new THREE.Group();
     const gold = new THREE.MeshPhongMaterial({ color: th.gold, emissive: new THREE.Color(th.gold).multiplyScalar(.35), shininess: 100, specular: new THREE.Color('#FFFFFF') });
-    g.add(new THREE.Mesh(G('jring', () => new THREE.TorusGeometry(2.4, .22, 12, 44)), gold));
-    for (let i = 0; i < 8; i++) { const l = sprite('#FFFFFF', .6, .9, true); const t = i / 8 * Math.PI * 2; l.position.set(Math.cos(t) * 2.4, Math.sin(t) * 2.4, .2); g.add(l); }
+    const spin = new THREE.Group(); g.add(spin);
+    spin.add(new THREE.Mesh(G('jring', () => new THREE.TorusGeometry(2.4, .22, 12, 44)), gold));
+    for (let i = 0; i < 8; i++) { const l = sprite('#FFFFFF', .6, .9, true); const t = i / 8 * Math.PI * 2; l.position.set(Math.cos(t) * 2.4, Math.sin(t) * 2.4, .2); spin.add(l); }
     g.add(sprite(th.gold, 6.5, .2, true));
     const pl = K3.plate(a.t, 4, 1.1, { px: 70 }); pl.position.y = 3.5; g.add(pl);
-    g.userData = { a, pl };
+    g.userData = { a, pl, spin };
     return g;
   }
   function balloon(th) {
@@ -441,7 +442,7 @@ function jetScene() {
       it.g.position.z = z; it.t += dt;
       far = Math.max(far, it.D);
       if (it.kind === 'row') {
-        it.rings.forEach(r => { r.rotation.z += dt * .6; if (r.userData.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 5; } if (r.userData.win) r.scale.multiplyScalar(1 + dt * 1.5); });
+        it.rings.forEach(r => { r.userData.spin.rotation.z += dt * .6; if (r.userData.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 5; } if (r.userData.win) r.scale.multiplyScalar(1 + dt * 1.5); });
         if (!it.done && z >= 0) passRow(it);
         return;
       }
