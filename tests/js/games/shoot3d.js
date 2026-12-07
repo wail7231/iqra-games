@@ -125,7 +125,7 @@ function shootScene() {
     /* صبّار وجرار فخارية أمام البيت */
     const c1 = cactus(K3.rnd(.8, 1.1)); c1.position.set(w / 2 - .5, 0, d / 2 + .7); g.add(c1);
     if (i % 2 === 0) { const jar = new THREE.Mesh(new THREE.SphereGeometry(.38, 12, 10), K3.mat('#B5532A')); jar.scale.y = 1.2; jar.position.set(-w / 2 + .6, .42, d / 2 + .6); g.add(jar); const lip = new THREE.Mesh(new THREE.TorusGeometry(.18, .05, 6, 12), K3.mat('#8A3A1A')); lip.rotation.x = Math.PI / 2; lip.position.set(-w / 2 + .6, .88, d / 2 + .6); g.add(lip); }
-    g.userData = { w, h, d, wins };
+    g.userData = { w, h, d, wins, doorX };
     return g;
   }
   function crate() {
@@ -152,14 +152,15 @@ function shootScene() {
       hg.position.set(-Math.sin(a) * SH.R, 0, -Math.cos(a) * SH.R); hg.rotation.y = a;
       town.add(hg);
       const u = hg.userData, dir = i % 2 ? 1 : -1;
-      /* أماكن ظهور الأهداف: من أسفل نافذة، ومن حافة السطح، ومن خلف جانب البيت */
-      u.wins.forEach(wv => slots.push({ house: hg, kind: 'up', x: wv.x, y: wv.y - .2, z: u.d / 2 + .35 }));
-      slots.push({ house: hg, kind: 'down', x: dir * u.w * .1, y: u.h + .45, z: u.d / 2 + .55 });
-      slots.push({ house: hg, kind: 'side', x: dir * (u.w / 2 + .25), y: 2.3, z: u.d / 2 + .8, dir });
-      /* صندوق في الزقاق بين البيتين يطلع من خلفه هدف، وجدار منخفض يسدّ الزقاق */
-      const a2 = a + Math.PI / n, cg = crate();
-      cg.position.set(-Math.sin(a2) * (SH.R - 1.6), 0, -Math.cos(a2) * (SH.R - 1.6)); cg.rotation.y = a2; town.add(cg);
-      slots.push({ house: cg, kind: 'up', x: 0, y: .2, z: -.15, low: true });
+      /* أماكن ظهور الأهداف كلها أمام واجهة البيت: من النوافذ، ومن فوق السطح، ومن حافة السطح، ومن خلف صندوق أمام الباب */
+      u.wins.forEach(wv => slots.push({ house: hg, kind: 'up', x: wv.x, y: wv.y - .9, z: u.d / 2 + .4 }));
+      slots.push({ house: hg, kind: 'down', x: dir * u.w * .12, y: u.h + .45, z: u.d / 2 + .6 });
+      slots.push({ house: hg, kind: 'up', x: -dir * u.w * .22, y: u.h - .2, z: u.d / 2 - .9, roof: true });
+      const cg = crate(), cx = u.doorX > 0 ? u.doorX - 2.3 : u.doorX + 2.3;
+      cg.position.set(cx, 0, u.d / 2 + 2.2); hg.add(cg);
+      slots.push({ house: hg, kind: 'up', x: cx, y: .1, z: u.d / 2 + 1.55, low: true });
+      /* جدار منخفض يسدّ الزقاق بين البيتين */
+      const a2 = a + Math.PI / n;
       const wl = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, .5), K3.mat('#FFFFFF', { map: adobeTex(SH_WALLS[(i * 2 + 1) % SH_WALLS.length]) }));
       wl.position.set(-Math.sin(a2) * (SH.R + 1.4), .8, -Math.cos(a2) * (SH.R + 1.4)); wl.rotation.y = a2; town.add(wl);
     }
@@ -226,18 +227,18 @@ function shootScene() {
     return K3.texture(c);
   }
   function makeTarget(a, th, slot) {
-    const g = new THREE.Group(), face = new THREE.Group(), kind = slot.kind;
+    const g = new THREE.Group(), face = new THREE.Group(), body = new THREE.Group(), kind = slot.kind;
+    body.scale.setScalar(1.55); face.add(body);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(.72, .72, .1, 36), [K3.mat('#8A5A30'), K3.mat('#FFFFFF', { map: targetTex(th) }), K3.mat('#8A5A30')]);
-    disc.rotation.x = Math.PI / 2; face.add(disc);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(.73, .05, 8, 36), K3.mat(th.gold)); face.add(rim);
+    disc.rotation.x = Math.PI / 2; body.add(disc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.73, .05, 8, 36), K3.mat(th.gold)); body.add(rim);
     const armM = K3.mat('#5A4632');
-    if (kind === 'down') { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 6), armM); arm.position.y = .9; face.add(arm); }
-    else if (kind === 'side') { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.9, 6), armM); arm.position.y = -1.25; face.add(arm); const wheel = new THREE.Mesh(new THREE.TorusGeometry(.14, .04, 6, 12), K3.mat('#3A3F4A')); wheel.position.y = -2.2; face.add(wheel); }
-    else { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.6, 6), armM); arm.position.y = -1.1; face.add(arm); }
+    if (kind === 'down') { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 6), armM); arm.position.y = .6; body.add(arm); }
+    else { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.2, 6), armM); arm.position.y = -1.3; body.add(arm); }
     g.add(face);
-    const sign = K3.sign(a.t, { h: .9, px: 76 });
-    if (sign.scale.x > 3.6) sign.scale.set(3.6, 3.6 / sign.userData.ratio, 1);
-    sign.position.y = kind === 'down' ? -1.25 : 1.25;
+    const sign = K3.sign(a.t, { h: 1.25, px: 84 });
+    if (sign.scale.x > 4.8) sign.scale.set(4.8, 4.8 / sign.userData.ratio, 1);
+    sign.position.y = kind === 'down' ? -1.85 : 1.85;
     face.add(sign);
     g.userData = { face, sign };
     return g;
@@ -249,7 +250,7 @@ function shootScene() {
   }
   function spawn() {
     const busyPos = targets.map(t => t.slot.world).filter(Boolean);
-    const free = slots.filter(s => !s.busy && S.t - (s.freeAt || -9) > 1.2 && busyPos.every(p => !s.world || p.distanceTo(s.world) > 3.4));
+    const free = slots.filter(s => !s.busy && S.t - (s.freeAt || -9) > 1.2 && busyPos.every(p => !s.world || p.distanceTo(s.world) > 4.6));
     if (!free.length) return;
     const s = free[Math.floor(Math.random() * free.length)];
     const a = nextAnswer();
@@ -274,9 +275,8 @@ function shootScene() {
   function pose(t) {
     const f = t.g.userData.face, k = K3.ease(Math.max(0, Math.min(1, t.k))), s = t.slot;
     f.visible = k > .02;
-    if (t.kind === 'up') { f.position.y = (s.low ? -.9 : -1) + k * (s.low ? 2.3 : 2.1); f.scale.setScalar(.35 + k * .65); }
-    else if (t.kind === 'down') { f.position.y = -1.1; f.rotation.x = -(1 - k) * Math.PI / 2; f.scale.setScalar(.3 + k * .7); }
-    else { f.position.x = s.dir * (1.6 - k * 1.6); f.scale.setScalar(.4 + k * .6); }
+    if (t.kind === 'up') { const lo = s.low ? -.6 : s.roof ? -1.4 : -.4, hi = s.low ? 2.2 : s.roof ? 2.2 : 1.4; f.position.y = lo + k * (hi - lo); f.scale.setScalar(.35 + k * .65); }
+    else { f.position.y = -1.7; f.rotation.x = -(1 - k) * Math.PI / 2; f.scale.setScalar(.3 + k * .7); }
   }
 
   /* ---------- الإطلاق ---------- */
