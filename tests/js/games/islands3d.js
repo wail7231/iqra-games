@@ -60,12 +60,12 @@ function islandsScene() {
     }
     if (a) {
       /* لافتة الإجابة على عمود */
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 6), K3.mat(th.wall2));
-      post.position.set(0, .55, -.55); g.add(post);
-      const s = K3.sign(a.t, { h: .74, px: 64 });
-      const maxW = 2.45;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.4, 6), K3.mat(th.wall2));
+      post.position.set(0, .7, -.55); g.add(post);
+      const s = K3.sign(a.t, { h: 1.05, px: 72 });
+      const maxW = 3.4;
       if (s.scale.x > maxW) s.scale.set(maxW, maxW / s.userData.ratio, 1);
-      s.position.set(0, 1.35, -.55);
+      s.position.set(0, 1.75, -.55);
       g.add(s);
       g.userData.sign = s;
       const ring = new THREE.Mesh(new THREE.TorusGeometry(R * .75, .05, 6, 32), K3.glow(th.gold));
