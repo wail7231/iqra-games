@@ -60,6 +60,7 @@ function raceScene() {
   const C = S.C = { x: 0, h: 0, v: 0, y: 0, vy: 0, dist: 0, turbo: 0, charges: 1, spin: 0, bump: 0, steer: 0, off: false, wheel: 0 };
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], road = [], decos = [], parts = [];
+  S.items = () => items;
   let car, carParts, groundTex, lines = [];
   const cache = {};
   const M = (c, o) => { const k = c + JSON.stringify(o || {}); return cache[k] || (cache[k] = K3.mat(c, o)); };
