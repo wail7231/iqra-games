@@ -476,7 +476,7 @@ async function init() {
     } else {
       Play.game = await loadGame(PARAMS.get('id'));
     }
-    if (!GAME_TYPES[Play.game.type] || Play.game.type === 'maze') throw new Error('type');
+    if (!GAME_TYPES[Play.game.type]) throw new Error('type');
     const load = src => new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = src;

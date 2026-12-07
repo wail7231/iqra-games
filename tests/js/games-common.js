@@ -11,7 +11,6 @@ const GAMES_DIR = '../games/';
 const STUDENT_SITE = 'https://wail7231.github.io/iqra-games/';
 /* القوالب: المتاهة لها صفحتها، وبقية القوالب تشترك في game.html (اللعب) و editor.html (الصناعة) */
 const GAME_TYPES = {
-  maze:    { name: 'متاهة', editor: 'maze-editor.html', player: 'maze.html', desc: 'حرّك اللاعب داخل المتاهة وادخل باب الإجابة الصحيحة، وتجنّب المطاردين.' },
   /* القالب القديم: يبقى لتعمل ألعابه، ومخفي من بطاقات القوالب (حلّ محلّه «اختيار من متعدد» بالنبتة) */
   quiz:    { name: 'اختيار سريع', editor: 'editor.html', player: 'game.html', desc: 'سؤال وعدة إجابات ملوّنة، اختر الصحيحة منها.', hidden: true },
   words:   { name: 'ترتيب الكلمات', editor: 'editor.html', player: 'game.html', desc: 'رتّب الكلمات المبعثرة لتكوّن الجملة الصحيحة.' },
@@ -24,8 +23,6 @@ const GAME_TYPES = {
   group:   { name: 'المصنِّف', editor: 'editor.html', player: 'game.html', desc: 'اسحب كل بطاقة إلى مجموعتها الصحيحة.' },
   match:   { name: 'المطابقة', editor: 'editor.html', player: 'game.html', desc: 'صِل كل عنصر بما يناسبه من العمود الآخر.' },
   wheel:   { name: 'العجلة الدوّارة', editor: 'editor.html', player: 'game.html', desc: 'أدِر العجلة؛ القطاع المختار يُسأل عنه ثم يُحذف من العجلة.' },
-  plane:   { name: 'الطائرة والغيوم', editor: 'editor.html', player: 'game.html', desc: 'وجّه الطائرة إلى الغيمة التي تحمل الإجابة الصحيحة.' },
-  leaves:  { name: 'القفز على الأوراق', editor: 'editor.html', player: 'game.html', desc: 'اقفز على الورقة الطافية التي تحمل الإجابة الصحيحة.' },
   archery: { name: 'الرماية', editor: 'editor.html', player: 'game.html', desc: 'اسحب القوس وأطلق السهم على هدف الإجابة الصحيحة.' },
   plant:   { name: 'اختيار من متعدد', editor: 'editor.html', player: 'game.html', desc: 'سؤال وإجابات، وكل إجابة صحيحة تسقي النبتة فتكبر حتى تُثمر.' },
   puzzle:  { name: 'البازل', editor: 'editor.html', player: 'game.html', desc: 'ارفع صورة فتُقسَّم قطعًا، ويركّبها الطالب في مكانها.' },
@@ -39,8 +36,6 @@ const GAME_TYPES = {
   shoot3d:   { name: 'ميدان الرماية', three: true, editor: 'editor.html', player: 'game.html', desc: 'قف وسط بلدة، ودُر بنظرك، وأصب هدف الإجابة الصحيحة قبل أن يختفي.' },
   darts3d:   { name: 'القوس والسهم', three: true, editor: 'editor.html', player: 'game.html', desc: 'قف وسط الساحة، ودُر بنظرك حولك، وأطلق السهم على هدف الإجابة الصحيحة.' },
   catapult3d:{ name: 'المنجنيق والقلعة', three: true, editor: 'editor.html', player: 'game.html', desc: 'وجّه المنجنيق واضبط قوته، واهدم برج الإجابة الصحيحة.' },
-  sub3d:     { name: 'صيد الفقاعات', three: true, editor: 'editor.html', player: 'game.html', desc: 'غُص بالغواصة بين المرجان وافقع فقاعة الإجابة الصحيحة.' },
-  lighthouse3d: { name: 'سفن المنارة', three: true, editor: 'editor.html', player: 'game.html', desc: 'أدر ضوء المنارة وأرسل الإشارة إلى سفينة الإجابة الصحيحة لترسو في الميناء.' },
   runner3d:  { name: 'الجري الخاطف', three: true, editor: 'editor.html', player: 'game.html', desc: 'رجل عصا يجري بسرعة جنونية في طبيعة خلابة، يقفز ويطير إلى حلقة الإجابة الصحيحة ويُسقط الروبوتات.' },
   race3d:    { name: 'سباق السيارات', three: true, editor: 'editor.html', player: 'game.html', desc: 'قُد سيارة السباق بحرية، تجنّب العوائق، واستعمل التيربو، ومرّ من بوابة الإجابة الصحيحة.' },
   jet3d:     { name: 'الطيران', three: true, editor: 'editor.html', player: 'game.html', desc: 'حلّق بالطائرة بين الجبال والغيوم، تجنّب العوائق، واعبر حلقة الإجابة الصحيحة.' },
