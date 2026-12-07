@@ -282,7 +282,7 @@ function raceScene() {
     const th = K3.theme();
     const r = Math.random();
     let g, off, y = 0;
-    if (r < .07) { g = grandstand(th); off = side * (RW + 10); }
+    if (r < .07) { g = grandstand(th); off = side * (RW + RAIL + 10); }
     else if (r < .24) { g = lamp(th); off = side * (RW + RAIL + 1.2); g.scale.x = side; }
     else if (r < .3) { const c = roadSlope(D + 20); g = arrowSign(c > 0 ? 1 : -1, th); off = side * (RW + RAIL + 1.6); }
     else { { const sc = K3.rnd(1.1, 1.8); g = K3.prop(th, sc); off = side * K3.rnd(RW + RAIL + 3.5 + sc * 2.2, RW + 34); } g.userData.free = true; }

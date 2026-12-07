@@ -223,10 +223,10 @@ function jetScene() {
     const th = K3.theme(), r = Math.random();
     let g, x;
     if (!th.dark && th.deco !== 'space' && th.deco !== 'paper' && r < .3) { g = field(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(8, 60); }
-    else if (r < .48) { g = grove(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(9, 55); }
+    else if (r < .48) { g = grove(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 5, 62); }
     else if (r < .6) { g = mesa(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 8, J_X + 45); }
     else if (r < .72) { g = K3.cloud(K3.rnd(1.8, 3.2), th.dark ? '#4A5A90' : '#FFFFFF', .9); x = K3.rnd(-40, 40); g.position.y = K3.rnd(24, 34); g.userData.cloud = true; }
-    else { g = K3.prop(th, K3.rnd(2, 3.4)); x = K3.rnd(-60, 60); if (Math.abs(x) < 10) x += 16 * Math.sign(x || 1); }
+    else { g = K3.prop(th, K3.rnd(2, 3.4)); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 7, 66);   /* الأشجار والبيوت خارج مجال الطيران، فلا تخترقها الطائرة */ }
     g.position.x = x;
     S.env.add(g);
     decos.push({ g, D });
