@@ -2176,11 +2176,9 @@ h3.latin { font-weight: 700; letter-spacing: -.01em; }
 .tf-ayah { display: flex; align-items: flex-start; gap: 12px; }
 .tf-ayah p { margin: 0; flex: 1; font-size: clamp(22px, 3.2vw, 28px); line-height: 2.05; color: color-mix(in srgb, var(--brand) 65%, var(--text)); text-align: right; }
 .tf-no {
-  flex-shrink: 0; min-width: 38px; height: 38px; padding: 0 6px; margin-top: 6px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--brand-50); color: var(--accent); border: 1px solid var(--brand-100); font-weight: 700; font-size: 14px;
-  transform: rotate(45deg);
+  flex-shrink: 0; min-width: 38px; height: 38px; padding: 0 6px; margin-top: 6px; display: grid; place-items: center;
+  background: var(--brand-50); color: var(--accent); border: 1px solid var(--brand-100); font-weight: 700; font-size: 14px; border-radius: 50%;
 }
-.tf-no { transform: none; border-radius: 50%; }
 .tf-text { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 16px; line-height: 2; color: var(--text); }
 .tf-en .tf-text, .tf-en .tf-info p, .tf-en .tf-about-item p { font-family: 'Source Serif 4', Georgia, serif; font-size: 16.5px; line-height: 1.75; }
 .tf-en .tf-info h3, .tf-en .tf-about-item h3, .tf-en .tf-range, .tf-en .tf-kind { font-family: var(--font-latin); }
