@@ -2052,30 +2052,32 @@ a { color: inherit; text-decoration: none; }
 
 /* ================= الرئيسية: أربعة أزرار كبيرة تملأ الشاشة (٢×٢) ================= */
 .mode-grid.home4 {
-  grid-template-columns: 1fr 1fr; gap: 18px;
-  min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px);
+  grid-template-columns: 1fr 1fr; gap: 16px; max-width: 860px; margin: 8px auto 0;
+  min-height: min(620px, calc(100vh - 170px)); min-height: min(620px, calc(100dvh - 170px));
   grid-auto-rows: 1fr;
 }
+/* أزرار بألوان زاهية تملأ الزر، ومربع الرمز يبقى فاتحًا */
 .home4 .mode-card {
-  align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 28px 18px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--mc) 14%, transparent), transparent 70%),
-    var(--card);
-  border-color: color-mix(in srgb, var(--mc) 22%, var(--border));
+  --mc: #E53935; --ink: #fff;
+  align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px 16px;
+  background: radial-gradient(130% 100% at 50% 0%, color-mix(in srgb, #fff 22%, var(--mc)), var(--mc) 62%, color-mix(in srgb, #000 12%, var(--mc)));
+  border: 0; color: var(--ink);
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--mc) 38%, transparent), inset 0 -4px 0 color-mix(in srgb, #000 14%, transparent);
 }
-.home4 .mode-card::before { background: linear-gradient(90deg, var(--mc), var(--gold)); }
-.home4 .mode-card:hover { border-color: var(--mc); }
-.home4 .mode-card:nth-child(1) { --mc: #AB3920; }
-.home4 .mode-card:nth-child(2) { --mc: #C77D16; }
-.home4 .mode-card:nth-child(3) { --mc: #2E7D9A; }
-.home4 .mode-card:nth-child(4) { --mc: #7A4FB0; }
+.home4 .mode-card::before { display: none; }
+.home4 .mode-card:hover { box-shadow: 0 20px 40px color-mix(in srgb, var(--mc) 48%, transparent), inset 0 -4px 0 color-mix(in srgb, #000 14%, transparent); }
+.home4 .mode-card:nth-child(1) { --mc: #E53935; }
+.home4 .mode-card:nth-child(2) { --mc: #FFC107; --ink: #4A3300; }
+.home4 .mode-card:nth-child(3) { --mc: #1E88E5; }
+.home4 .mode-card:nth-child(4) { --mc: #43C629; }
 .home4 .mode-icon {
-  width: clamp(76px, 12vw, 120px); height: clamp(76px, 12vw, 120px); border-radius: 30%;
-  color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, var(--card)); border-color: color-mix(in srgb, var(--mc) 30%, transparent);
+  width: clamp(70px, 10vw, 104px); height: clamp(70px, 10vw, 104px); border-radius: 30%;
+  color: color-mix(in srgb, #000 8%, var(--mc)); background: #FFFFFF; border: 0;
+  box-shadow: 0 8px 18px color-mix(in srgb, #000 16%, transparent);
 }
-.home4 .mode-icon svg { width: 52%; height: 52%; stroke-width: 1.6; }
-.home4 .mode-card h3 { font-size: clamp(21px, 3.4vw, 34px); }
-.home4 .mode-go { color: var(--mc); font-size: clamp(12.5px, 1.6vw, 15px); }
+.home4 .mode-icon svg { width: 52%; height: 52%; stroke-width: 1.8; }
+.home4 .mode-card h3 { font-size: clamp(20px, 3vw, 30px); color: var(--ink); }
+.home4 .mode-go { color: var(--ink); opacity: .9; font-size: clamp(12.5px, 1.5vw, 14.5px); }
 @media (max-width: 520px) {
   .mode-grid.home4 { gap: 12px; }
   .home4 .mode-card { padding: 18px 10px; }
@@ -2125,9 +2127,9 @@ a { color: inherit; text-decoration: none; }
 .fp-new.editing .fe-ok { cursor: pointer; font-style: normal; }
 
 /* ================= التفسير ================= */
-.mode-grid.home4.two { grid-template-rows: 1fr; min-height: calc(100vh - 160px); min-height: calc(100dvh - 160px); }
-.mode-grid.home4.two .mode-card:nth-child(1) { --mc: #2E7D9A; }
-.mode-grid.home4.two .mode-card:nth-child(2) { --mc: #3F8A3A; }
+.mode-grid.home4.two { grid-template-rows: 1fr; min-height: min(420px, calc(100vh - 200px)); }
+.mode-grid.home4.two .mode-card:nth-child(1) { --mc: #1E88E5; --ink: #fff; }
+.mode-grid.home4.two .mode-card:nth-child(2) { --mc: #E53935; --ink: #fff; }
 @media (max-width: 620px) { .mode-grid.home4.two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
 .tf-lang-mark { font-family: var(--font-quran); font-size: clamp(38px, 6vw, 60px); line-height: 1; margin-top: -.12em; }
 .tf-lang-mark.latin { font-family: var(--font-latin); font-weight: 700; font-size: clamp(28px, 4.4vw, 44px); margin-top: 0; }
