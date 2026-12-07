@@ -195,7 +195,7 @@ function jetScene() {
   function mesa(th) {
     /* هضبة صخرية عالية بطبقات ألوان */
     const g = new THREE.Group(), h = K3.rnd(8, 18), r = K3.rnd(3, 6);
-    const cols = th.dark ? ['#2A2A55', '#363670', '#22224A'] : th.deco === 'pines' || th.deco === 'crystals' ? ['#C9D6E8', '#E3EAF3', '#B8C6D8'] : ['#B5793E', '#C98A4E', '#A0672F'];
+    const cols = th.sketch ? ['#FFFFFF', '#EEF3FA', '#DCE3EC'] : th.dark ? ['#2A2A55', '#363670', '#22224A'] : th.deco === 'pines' || th.deco === 'crystals' ? ['#C9D6E8', '#E3EAF3', '#B8C6D8'] : ['#B5793E', '#C98A4E', '#A0672F'];
     for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(G('mesa' + i, () => new THREE.CylinderGeometry(1 - i * .08, 1.05 - i * .06, 1, 9)), M(cols[i])); m.scale.set(r, h / 3, r); m.position.y = h / 6 + i * h / 3; g.add(m); }
     const top = new THREE.Mesh(G('mesatop', () => new THREE.CylinderGeometry(.84, .84, .3, 9)), M(th.ground)); top.scale.set(r, 1, r); top.position.y = h + .1; g.add(top);
     if (!th.dark && th.deco !== 'space') for (let i = 0; i < 3; i++) { const t = K3.prop(th, 1); t.position.set(K3.rnd(-r * .5, r * .5), h + .2, K3.rnd(-r * .5, r * .5)); g.add(t); }
@@ -469,7 +469,7 @@ function jetScene() {
     camera.position.y += (P.y + 2.4 - camera.position.y) * Math.min(1, dt * 4) + K3.rnd(-sh, sh);
     camera.position.z = 9 + (P.turbo > 0 ? 1.2 : 0);
     camera.lookAt(P.x * .9, P.y + .6, -16);
-    camera.up.set(Math.sin(P.roll * .25), 1, 0).normalize();
+    camera.up.set(Math.sin(P.roll * .12), 1, 0).normalize();
     camera.fov += ((62 + (v - J_SPEED) * .35) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
     altI.style.bottom = ((P.y - J_Y0) / (J_Y1 - J_Y0) * 88) + 'px';
     pips.forEach((p, i) => { p.classList.toggle('on', i < P.charges); p.classList.toggle('burn', P.turbo > 0 && i === P.charges); });

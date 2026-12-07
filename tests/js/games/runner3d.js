@@ -53,6 +53,7 @@ function runScene() {
   const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0 };
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
+  S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
   let world, sky, groundMat, groundTex, pathMat, pathTex, man, legsBlur, shadow, lines = [], petals, biome, nextBiome = 0, biomeAt = 0;
   const cache = {};
 
