@@ -41,6 +41,9 @@ const GAME_TYPES = {
   catapult3d:{ name: 'المنجنيق والقلعة', three: true, editor: 'editor.html', player: 'game.html', desc: 'وجّه المنجنيق واضبط قوته، واهدم برج الإجابة الصحيحة.' },
   sub3d:     { name: 'صيد الفقاعات', three: true, editor: 'editor.html', player: 'game.html', desc: 'غُص بالغواصة بين المرجان وافقع فقاعة الإجابة الصحيحة.' },
   lighthouse3d: { name: 'سفن المنارة', three: true, editor: 'editor.html', player: 'game.html', desc: 'أدر ضوء المنارة وأرسل الإشارة إلى سفينة الإجابة الصحيحة لترسو في الميناء.' },
+  runner3d:  { name: 'الجري الخاطف', three: true, editor: 'editor.html', player: 'game.html', desc: 'رجل عصا يجري بسرعة جنونية في طبيعة خلابة، يقفز ويطير إلى حلقة الإجابة الصحيحة ويُسقط الروبوتات.' },
+  race3d:    { name: 'سباق السيارات', three: true, editor: 'editor.html', player: 'game.html', desc: 'قُد سيارة السباق بحرية، تجنّب العوائق، واستعمل التيربو، ومرّ من بوابة الإجابة الصحيحة.' },
+  jet3d:     { name: 'الطيران', three: true, editor: 'editor.html', player: 'game.html', desc: 'حلّق بالطائرة بين الجبال والغيوم، تجنّب العوائق، واعبر حلقة الإجابة الصحيحة.' },
   balloon3d: { name: 'منطاد المظلات', three: true, editor: 'editor.html', player: 'game.html', desc: 'طِر بالمنطاد فوق الحقول وأسقط الصندوق بالمظلة على منصة الإجابة الصحيحة.' },
 };
 const ICON_MAZE = '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 4v8h4M16 8v12M8 16h4v4M12 8h4"/></svg>';
