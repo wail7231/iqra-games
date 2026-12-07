@@ -100,32 +100,44 @@ function runScene() {
 
   /* ---------- رجل العصا: مفاصل حقيقية (ورك، ركبة، كاحل، كتف، مرفق) ---------- */
   function stickman(material) {
-    const mt = material || new THREE.MeshPhongMaterial({ color: '#0E0E10', shininess: 40, specular: new THREE.Color('#3A3A44') });
-    const limb = (len, r1, r2) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 10), mt); m.position.y = -len / 2; return m; };
-    const ball = r => new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mt);
+    const mt = material || new THREE.MeshPhongMaterial({ color: '#16161B', shininess: 70, specular: new THREE.Color('#5A5A6A') });
+    /* أطراف ناعمة كالكبسولة: تبدأ عريضة عند المفصل وتستدق برفق */
+    const capsule = (len, r1, r2) => G('cap' + len + r1 + r2, () => {
+      const pts = [];
+      for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.sin(a) * r2, -len - Math.cos(a) * r2 * .9 + r2 * .9)); }
+      for (let i = 0; i <= 6; i++) { const a = Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.sin(a) * r1, -Math.cos(a) * r1 * .9)); }
+      pts.sort((p, q) => p.y - q.y);
+      return new THREE.LatheGeometry(pts, 14);
+    });
+    const limb = (len, r1, r2) => new THREE.Mesh(capsule(len, r1, r2), mt);
+    const ball = r => new THREE.Mesh(G('ball' + r, () => new THREE.SphereGeometry(r, 16, 12)), mt);
     const root = new THREE.Group(), hips = new THREE.Group(), spine = new THREE.Group();
     hips.position.y = 1.0; root.add(hips); hips.add(spine);
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(.075, .065, .62, 10), mt); torso.position.y = .31; spine.add(torso);
-    spine.add(ball(.085));
+    /* جذع انسيابي: حوض، خصر أنحف، صدر أعرض، ثم كتفان مستديرتان */
+    const torsoGeo = G('torso', () => {
+      const prof = [[0, -.04], [.085, -.02], [.095, .06], [.078, .2], [.1, .36], [.118, .48], [.105, .58], [.06, .64], [0, .655]];
+      return new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 16);
+    });
+    const torso = new THREE.Mesh(torsoGeo, mt); torso.scale.z = .72; spine.add(torso);
     const neck = new THREE.Group(); neck.position.y = .62; spine.add(neck);
-    const nk = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .12, 8), mt); nk.position.y = .06; neck.add(nk);
-    const head = ball(.17); head.position.y = .26; head.scale.set(1, 1.08, 1); neck.add(head);
+    neck.add(limb(-.13, .042, .036)).position.y = 0;
+    const head = ball(.165); head.position.set(0, .25, -.01); head.scale.set(.94, 1.1, 1); neck.add(head);
     const J = { root, hips, spine, neck };
     for (const s of [-1, 1]) {
       const side = s < 0 ? 'L' : 'R';
       /* الذراع */
-      const sh = new THREE.Group(); sh.position.set(s * .2, .58, 0); spine.add(sh);
-      sh.add(ball(.055)); sh.add(limb(.3, .045, .04));
+      const sh = new THREE.Group(); sh.position.set(s * .165, .555, 0); spine.add(sh);
+      sh.add(limb(.3, .05, .04));
       const el = new THREE.Group(); el.position.y = -.3; sh.add(el);
-      el.add(ball(.042)); el.add(limb(.28, .04, .034));
-      const hand = ball(.05); hand.position.y = -.3; el.add(hand);
+      el.add(limb(.27, .04, .032));
+      const hand = ball(.05); hand.scale.set(.85, 1.15, .8); hand.position.y = -.31; el.add(hand);
       /* الساق */
-      const hp = new THREE.Group(); hp.position.set(s * .1, 0, 0); hips.add(hp);
-      hp.add(ball(.065)); hp.add(limb(.46, .06, .05));
+      const hp = new THREE.Group(); hp.position.set(s * .085, 0, 0); hips.add(hp);
+      hp.add(limb(.46, .07, .05));
       const kn = new THREE.Group(); kn.position.y = -.46; hp.add(kn);
-      kn.add(ball(.052)); kn.add(limb(.44, .05, .04));
+      kn.add(limb(.44, .05, .036));
       const an = new THREE.Group(); an.position.y = -.44; kn.add(an);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(.09, .06, .22), mt); foot.position.set(0, -.04, -.06); an.add(foot);
+      const foot = ball(.07); foot.scale.set(.85, .6, 1.75); foot.position.set(0, -.035, -.06); an.add(foot);
       Object.assign(J, { ['sh' + side]: sh, ['el' + side]: el, ['hp' + side]: hp, ['kn' + side]: kn, ['an' + side]: an });
     }
     root.userData.J = J;
