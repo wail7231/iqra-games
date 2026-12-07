@@ -1,20 +1,20 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxdik2hw78v",
+  "type": "runner3d",
+  "name": "الاخلاص",
+  "desc": "",
+  "count": 3,
+  "updated": 1796685865108
+ },
+ {
   "id": "gmwuorx0wsju",
   "type": "catapult3d",
   "name": "مراجعة احكام النون الساكنة والتنوين",
   "desc": "",
   "count": 5,
   "updated": 1796676082077
- },
- {
-  "id": "gmxdik2hw78v",
-  "type": "runner3d",
-  "name": "الاخلاص",
-  "desc": "",
-  "count": 2,
-  "updated": 1796673276005
  },
  {
   "id": "gmxdnw1kqdyh",
