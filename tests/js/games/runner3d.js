@@ -578,32 +578,37 @@ function runScene() {
     FX.play('shoot');
   }
   function explode(at) {
-    FX.play('boom');
-    shake = Math.max(shake, .45);
-    /* وميض دافئ ناعم، حلقة صدمة، شظايا معدنية، دخان يرتفع، وشرارات */
-    const flash = sprite('#FFB347', 1, 1, true); flash.position.copy(at); world.add(flash);
-    parts.push({ m: flash, kind: 'flash', life: .5, max: .5 });
-    const core = sprite('#FFF4D0', 1, 1, true); core.position.copy(at); world.add(core);
-    parts.push({ m: core, kind: 'core', life: .3, max: .3 });
-    const sw = new THREE.Mesh(G('shock', () => new THREE.RingGeometry(.8, 1, 40)), new THREE.MeshBasicMaterial({ color: '#FFE0A0', transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
-    sw.position.copy(at); sw.rotation.x = -Math.PI / 2; world.add(sw);
-    parts.push({ m: sw, kind: 'shock', life: .6, max: .6 });
-    for (let i = 0; i < 16; i++) {
-      const d = new THREE.Mesh(G('deb', () => new THREE.BoxGeometry(.18, .18, .18)), M(i % 3 ? '#9AA4B4' : '#3A4150'));
-      d.position.copy(at); d.scale.setScalar(K3.rnd(.6, 1.6)); world.add(d);
-      parts.push({ m: d, kind: 'deb', life: K3.rnd(.9, 1.4), v: new THREE.Vector3(K3.rnd(-7, 7), K3.rnd(4, 11), K3.rnd(-7, 5)), r: new THREE.Vector3(K3.rnd(-9, 9), K3.rnd(-9, 9), 0) });
+    FX.play('pop');
+    shake = Math.max(shake, .12);
+    /* انفجار هادئ جميل: توهج دافئ يتسع ببطء، حلقتان من نور، نجيمات ملونة تطفو وتتساقط برفق،
+       قطع معدنية قليلة ترتد بلطف، وغيمة بيضاء ناعمة تذوب في الهواء */
+    const flash = sprite('#FFD9A0', 1, 1, true); flash.position.copy(at); world.add(flash);
+    parts.push({ m: flash, kind: 'flash', life: .9, max: .9 });
+    const core = sprite('#FFFFFF', 1, 1, true); core.position.copy(at); world.add(core);
+    parts.push({ m: core, kind: 'core', life: .45, max: .45 });
+    ['#FFE6A8', '#A8E6FF'].forEach((c, k) => {
+      const sw = new THREE.Mesh(G('shock', () => new THREE.RingGeometry(.85, 1, 48)), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+      sw.position.copy(at); sw.rotation.set(k ? 0 : -Math.PI / 2, 0, 0); world.add(sw);
+      parts.push({ m: sw, kind: 'shock', life: 1 + k * .2, max: 1 + k * .2 });
+    });
+    const pal = ['#FFD54F', '#FF8A65', '#F48FB1', '#81D4FA', '#A5D6A7', '#CE93D8', '#FFFFFF'];
+    for (let i = 0; i < 34; i++) {
+      const s = sprite(pal[i % pal.length], K3.rnd(.28, .5), 1, true); s.position.copy(at); world.add(s);
+      const a = Math.random() * Math.PI * 2, e = K3.rnd(-.3, 1), sp = K3.rnd(3, 6.5);
+      parts.push({ m: s, kind: 'star', life: K3.rnd(1.4, 2.2), max: 2.2, ph: Math.random() * 6, v: new THREE.Vector3(Math.cos(a) * sp * Math.cos(e), Math.sin(e) * sp + 2, Math.sin(a) * sp * Math.cos(e)) });
     }
-    for (let i = 0; i < 10; i++) {
-      const s = sprite(i % 2 ? '#8E8E96' : '#B7B0A8', 1.2, .55); s.position.copy(at).add(new THREE.Vector3(K3.rnd(-.6, .6), K3.rnd(-.3, .6), K3.rnd(-.6, .6))); world.add(s);
-      parts.push({ m: s, kind: 'smoke', life: K3.rnd(1.2, 1.9), max: 1.9, v: new THREE.Vector3(K3.rnd(-.8, .8), K3.rnd(1, 2.4), K3.rnd(-.8, .8)) });
+    for (let i = 0; i < 7; i++) {
+      const d = new THREE.Mesh(G('deb', () => new THREE.DodecahedronGeometry(.12, 0)), M(i % 3 ? '#B7C0CE' : '#4A5262', { flatShading: true }));
+      d.position.copy(at); d.scale.setScalar(K3.rnd(.7, 1.3)); world.add(d);
+      parts.push({ m: d, kind: 'deb', life: K3.rnd(1.2, 1.8), max: 1.8, floor: at.y - 1.6, v: new THREE.Vector3(K3.rnd(-3.5, 3.5), K3.rnd(3, 6), K3.rnd(-3.5, 2)), r: new THREE.Vector3(K3.rnd(-4, 4), K3.rnd(-4, 4), 0) });
     }
-    for (let i = 0; i < 18; i++) {
-      const s = sprite(i % 2 ? '#FFD54F' : '#FF8A3D', .35, 1, true); s.position.copy(at); world.add(s);
-      parts.push({ m: s, kind: 'spark', life: K3.rnd(.4, .8), max: .8, v: new THREE.Vector3(K3.rnd(-12, 12), K3.rnd(-2, 12), K3.rnd(-12, 12)) });
+    for (let i = 0; i < 9; i++) {
+      const s = sprite(i % 2 ? '#FFFFFF' : '#F3ECE4', 1.3, .5); s.position.copy(at).add(new THREE.Vector3(K3.rnd(-.7, .7), K3.rnd(-.3, .5), K3.rnd(-.7, .7))); world.add(s);
+      parts.push({ m: s, kind: 'smoke', life: K3.rnd(1.6, 2.4), max: 2.4, v: new THREE.Vector3(K3.rnd(-.9, .9), K3.rnd(.5, 1.4), K3.rnd(-.9, .9)) });
     }
   }
   function puff(x, y, z, c, s = .5) {
-    const m = sprite(c, s, .6); m.position.set(x, y, z); world.add(m);
+    const m = sprite(c, s, .6); m.position.set(x, gy(x, z) + y, z); world.add(m);
     parts.push({ m, kind: 'dust', life: .6, max: .6, v: new THREE.Vector3(K3.rnd(-.6, .6), K3.rnd(.4, 1.2), K3.rnd(.5, 2)) });
   }
 
