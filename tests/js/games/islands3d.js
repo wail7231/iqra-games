@@ -81,7 +81,7 @@ function islandsScene() {
      الإجابات في الطرق المسدودة الأبعد (فلا تقطع طريقًا إن سقطت)، والمفاتيح في طرق مسدودة أخرى */
   function layout(answers) {
     for (let tries = 0; tries < 120; tries++) {
-      const NC = 5, NR = Math.min(8, 5 + Math.floor(tries / 25) + Math.max(0, Math.ceil((answers.length - 4) / 2)));
+      const NC = 5, NR = Math.min(8, 5 + Math.floor(tries / 30) + (answers.length > 6 ? 2 : answers.length > 4 ? 1 : 0));
       const cols = NC * 2 - 1, rows = NR * 2 - 1, sN = 2;
       const grid = [...Array(rows)].map(() => Array(cols).fill(null));
       const seen = [...Array(NR)].map(() => Array(NC).fill(false));
