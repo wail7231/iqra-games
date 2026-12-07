@@ -2274,3 +2274,62 @@ body { background: var(--pattern), radial-gradient(120% 80% at 100% 0%, rgba(201
 .tf-verse { border-radius: 18px; border-color: color-mix(in srgb, var(--gold) 28%, var(--border)); box-shadow: 0 1px 2px rgba(86, 52, 30, .05), 0 10px 24px rgba(86, 52, 30, .07); }
 .tf-no { background: var(--grad); color: #fff; border: 0; box-shadow: 0 4px 10px rgba(171, 57, 32, .25); }
 .tf-text { border-top-color: color-mix(in srgb, var(--gold) 40%, var(--border)); }
+
+/* ===== اختبار ترتيب الآيات (نسخة المعاينة): صفحة كصفحة المصحف ===== */
+/* اللوح: ورق دافئ بإطار ذهبي مزدوج */
+.surah-lines.board { padding: 22px; border-radius: 26px; background: var(--pattern), linear-gradient(180deg, #FFFDF6, #FBF4E4); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: inset 0 0 0 6px #FFFDF6, inset 0 0 0 7px color-mix(in srgb, var(--gold) 45%, transparent), 0 24px 60px rgba(86, 52, 30, .16); }
+.dark .surah-lines.board { background: var(--pattern), linear-gradient(180deg, #241C17, #1C1612); box-shadow: inset 0 0 0 6px #241C17, inset 0 0 0 7px color-mix(in srgb, var(--gold) 35%, transparent), 0 24px 60px rgba(0, 0, 0, .5); }
+.surah-lines .lines-wrap { gap: 22px; position: relative; }
+
+/* مجموعة الآيات المخلوطة */
+.surah-lines .line-pool { padding: 4px; gap: 12px; border: 0; background: none; }
+
+/* بطاقة الآية: ورقة بحافة ذهبية جانبية */
+.surah-lines .line-card { position: relative; padding: 12px 18px 12px 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border)); background: linear-gradient(180deg, #FFFFFF, #FFFBF1); box-shadow: 0 1px 2px rgba(86, 52, 30, .06), 0 8px 18px rgba(86, 52, 30, .08); transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease; }
+.surah-lines .line-card::before { content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 4px; border-radius: 4px 0 0 4px; background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 50%, var(--brand))); }
+.surah-lines .line-pool .line-card:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 14px 28px rgba(86, 52, 30, .14); }
+.dark .surah-lines .line-card { background: linear-gradient(180deg, #2E241E, #271F1A); border-color: color-mix(in srgb, var(--gold) 30%, #3B2F28); color: #F4EDE5; }
+.surah-lines .chip-sound { width: 34px; height: 34px; border-radius: 50%; flex: none; background: color-mix(in srgb, var(--gold) 18%, transparent); color: color-mix(in srgb, var(--gold) 45%, var(--brand)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.surah-lines .chip-sound:hover { background: var(--grad); color: #fff; box-shadow: none; }
+
+/* الخانات: سطور المصحف، والرقم داخل علامة آية (وردة ذهبية) */
+.surah-lines .line-slots { gap: 12px; }
+.surah-lines .line-slot { align-items: center; gap: 12px; padding: 6px 8px; min-height: 64px; border-radius: 16px; border: 1.5px dashed color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, #FFFFFF 45%, transparent); }
+.dark .surah-lines .line-slot { background: rgba(255, 255, 255, .03); }
+.surah-lines .line-slot.filled { border-style: solid; border-color: color-mix(in srgb, var(--gold) 35%, transparent); background: none; padding: 4px 6px; }
+.surah-lines .line-slot.sel { border-style: solid; border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 12%, transparent); }
+.surah-lines .ls-num { width: 40px; height: 40px; align-self: center; border-radius: 0; color: #7A5A1E; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle, #FFF8E4 52%, transparent 53%), conic-gradient(from 22.5deg, #E2C27A, #C9A96A, #E2C27A, #C9A96A, #E2C27A, #C9A96A, #E2C27A, #C9A96A, #E2C27A);
+  clip-path: polygon(50% 0, 61% 13%, 79% 9%, 82% 27%, 100% 32%, 92% 50%, 100% 68%, 82% 73%, 79% 91%, 61% 87%, 50% 100%, 39% 87%, 21% 91%, 18% 73%, 0 68%, 8% 50%, 0 32%, 18% 27%, 21% 9%, 39% 13%); }
+.dark .surah-lines .ls-num { color: #F3DFAE; background: radial-gradient(circle, #3A2E22 52%, transparent 53%), conic-gradient(from 22.5deg, #C9A96A, #8E7340, #C9A96A, #8E7340, #C9A96A, #8E7340, #C9A96A, #8E7340, #C9A96A); }
+.surah-lines .ls-drop .line-card { box-shadow: 0 1px 2px rgba(86, 52, 30, .06); }
+
+/* التصحيح */
+.surah-lines .line-slot.right { border-style: solid; border-color: #3F8A3A; background: color-mix(in srgb, #3F8A3A 9%, transparent); }
+.surah-lines .line-slot.right .ls-num { color: #fff; background: radial-gradient(circle, #3F8A3A 52%, transparent 53%), conic-gradient(#6FB56A, #3F8A3A, #6FB56A, #3F8A3A, #6FB56A); }
+.surah-lines .line-slot.wrong { border-style: solid; border-color: #C0392B; background: color-mix(in srgb, #C0392B 8%, transparent); }
+.surah-lines .line-slot.wrong .ls-num { color: #fff; background: radial-gradient(circle, #C0392B 52%, transparent 53%), conic-gradient(#E57368, #C0392B, #E57368, #C0392B, #E57368); }
+.surah-lines .line-slot.hinted { border-style: solid; border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.surah-lines .ls-fix { padding-inline-start: 56px; }
+.surah-lines .round-actions .btn { max-width: 320px; margin: 0 auto; border-radius: 999px; }
+
+/* ===== مظهر الألعاب (اقتراح في نسخة المعاينة) ===== */
+/* لوح اللعبة: إطار ذهبي رفيع وظل أعمق */
+#game .board { border-radius: 28px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--b-line)); box-shadow: inset 0 0 0 5px color-mix(in srgb, #fff 35%, transparent), 0 2px 4px rgba(86, 52, 30, .06), 0 28px 64px rgba(86, 52, 30, .2); }
+/* الألعاب ثلاثية الأبعاد تملأ اللوح كله بلا حواشٍ ولا زينة حولها */
+#game .board:has(> .k3-wrap) { padding: 0; gap: 0; min-height: 0; border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 28px 64px rgba(86, 52, 30, .22); }
+#game .board:has(> .k3-wrap) > .fx-layer, #game .board:has(> .k3-wrap)::before { display: none; }
+#game .board > .k3-wrap { border-radius: 28px; overflow: hidden; }
+/* السؤال فوق اللعبة: بطاقة زجاجية بحافة ذهبية */
+.round-head.k3-qover { top: 14px; padding: 8px 22px 10px; border-radius: 20px; background: color-mix(in srgb, #FFFDF6 80%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: 0 10px 30px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .7); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+/* زر ملء الشاشة: دائرة زجاجية */
+#game .fs-btn { border-radius: 50%; background: color-mix(in srgb, #fff 75%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px rgba(0, 0, 0, .16); }
+/* أزرار الإجابة في الألعاب ثنائية الأبعاد: زوايا أنعم ولمعة علوية */
+.quiz-opt { border-radius: 22px; box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 62%, #000), 0 12px 24px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.quiz-opt .qo-num, .quiz-opt > b:first-child { border-radius: 12px; }
+/* بطاقات قائمة الألعاب: صورة تقترب عند المرور، واسم أوضح */
+.game-card .gc-thumb { overflow: hidden; }
+.game-card .gc-thumb img, .game-card .gc-thumb canvas { transition: transform .35s ease; }
+.game-card:hover .gc-thumb img, .game-card:hover .gc-thumb canvas { transform: scale(1.06); }
+.game-card .gc-name { font-size: 16px; }
+.template-card, .tpl-card { border-radius: 20px; }
