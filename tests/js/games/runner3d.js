@@ -61,11 +61,11 @@ function runScene() {
   const S = K3.create({ fov: 62, fogNear: 80, fogFar: RUN_FAR + 25, ratio: .6 });
   const { scene, camera } = S;
   const joy = K3.joystick(S);
-  const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0 };
+  const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0, accS: 0, lastV: 0, land: 0, side: 0, brake: 0 };
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
   S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
-  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0;
+  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null;
   const gc1 = new THREE.Color(), gc2 = new THREE.Color();
   /* ارتفاع الأرض عند نقطة في المشهد (z سالب = أمام البطل) */
   const gy = (x, z) => runH(x, P.dist - z);
@@ -122,7 +122,12 @@ function runScene() {
     const neck = new THREE.Group(); neck.position.y = .62; spine.add(neck);
     const nk = limb(.14, .036, .044); nk.rotation.x = Math.PI; neck.add(nk);
     const head = ball(.165); head.position.set(0, .25, -.01); head.scale.set(.94, 1.1, 1); neck.add(head);
-    const J = { root, hips, spine, neck };
+    /* الوشاح الأحمر: لفّتان حول الرقبة وعقدة خلفها، ومنها يتطاير الذيلان */
+    const sm = material || new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 35, specular: new THREE.Color('#5A1010') });
+    const wrap1 = new THREE.Mesh(G('scw1', () => new THREE.TorusGeometry(.078, .038, 8, 20)), sm); wrap1.rotation.x = Math.PI / 2; wrap1.position.y = .05; neck.add(wrap1);
+    const wrap2 = new THREE.Mesh(G('scw2', () => new THREE.TorusGeometry(.092, .036, 8, 20)), sm); wrap2.rotation.set(Math.PI / 2 - .25, 0, 0); wrap2.position.set(0, -.01, .005); neck.add(wrap2);
+    const knot = new THREE.Mesh(G('sck', () => new THREE.SphereGeometry(.05, 10, 8)), sm); knot.scale.set(1.1, .8, .8); knot.position.set(0, .01, .11); neck.add(knot);
+    const J = { root, hips, spine, neck, knot };
     for (const s of [-1, 1]) {
       const side = s < 0 ? 'L' : 'R';
       /* الذراع */
@@ -143,10 +148,76 @@ function runScene() {
     root.userData.J = J;
     return root;
   }
+  /* ذيلا الوشاح: سلسلة نقاط تسحبها الريح وتجرّها الجاذبية، ويُبنى منها شريط قماش */
+  function makeScarf() {
+    const mat = new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 25, side: THREE.DoubleSide });
+    const tails = [{ n: 12, seg: .14, w: .15, ph: 0, dx: .035 }, { n: 9, seg: .13, w: .12, ph: 1.9, dx: -.035 }].map(o => {
+      const pts = Array.from({ length: o.n }, () => new THREE.Vector3()), old = pts.map(p => p.clone());
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(o.n * 6), 3));
+      const idx = []; for (let i = 0; i < o.n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      geo.setIndex(idx);
+      const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; world.add(mesh);
+      return Object.assign(o, { pts, old, geo, mesh, ready: false });
+    });
+    return { tails, mat };
+  }
+  const scA = new THREE.Vector3(), scV = new THREE.Vector3(), scW = new THREE.Vector3(), scD = new THREE.Vector3(), scS = new THREE.Vector3(), scN = new THREE.Vector3(), scUp = new THREE.Vector3(0, 1, 0);
+  function updateScarf(dt, t) {
+    if (!scarf || !man) return;
+    dt = Math.min(dt, 1 / 30);
+    man.updateMatrixWorld(true);
+    const v = P.v;
+    for (const tl of scarf.tails) {
+      man.userData.J.knot.getWorldPosition(scA); world.worldToLocal(scA); scA.x += tl.dx;
+      const { pts, old, n, seg } = tl;
+      if (!tl.ready || pts[0].distanceTo(scA) > 3) {
+        pts.forEach((p, i) => { p.set(scA.x, scA.y - i * seg * .5, scA.z + i * seg * .85); old[i].copy(p); });
+        tl.ready = true;
+      }
+      for (let i = 1; i < n; i++) {
+        const p = pts[i], o = old[i];
+        scV.subVectors(p, o).multiplyScalar(.985);
+        /* الريح نسبيّة لسرعة الجري، مع رفرفة متموّجة على طول القماش */
+        const fl = 1.2 + v * .16;
+        scW.set(Math.sin(t * 13 + i * .9 + tl.ph) * fl, Math.sin(t * 11 + i * 1.3 + tl.ph) * fl * .8, v * 1.05 + 1.2);
+        const k = 7 * dt;
+        o.copy(p);
+        p.x += scV.x + (scW.x - scV.x / dt) * k * dt;
+        p.y += scV.y + ((scW.y - scV.y / dt) * k - 9.8) * dt * dt;
+        p.z += scV.z + (scW.z - scV.z / dt) * k * dt;
+      }
+      for (let it = 0; it < 5; it++) {
+        pts[0].copy(scA);
+        for (let i = 1; i < n; i++) {
+          scD.subVectors(pts[i], pts[i - 1]);
+          const d = scD.length() || 1e-4;
+          pts[i].copy(pts[i - 1]).addScaledVector(scD, seg / d);
+        }
+      }
+      for (let i = 1; i < n; i++) { const p = pts[i], gy = runH(p.x, P.dist - p.z) + .04; if (p.y < gy) p.y = gy; }
+      /* شريط القماش: عرضه يتلوّى ويستدق نحو الطرف */
+      const pos = tl.geo.attributes.position;
+      for (let i = 0; i < n; i++) {
+        scD.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]).normalize();
+        scS.crossVectors(scD, scUp); if (scS.lengthSq() < 1e-4) scS.set(1, 0, 0); scS.normalize();
+        scN.crossVectors(scS, scD).normalize();
+        const tw = Math.sin(t * 9 + i * .8 + tl.ph) * .55 * Math.min(1, i / 3), hw = tl.w * .5 * (1 - i / n * .35);
+        scS.multiplyScalar(Math.cos(tw) * hw).addScaledVector(scN, Math.sin(tw) * hw);
+        const p = pts[i];
+        pos.setXYZ(i * 2, p.x - scS.x, p.y - scS.y, p.z - scS.z);
+        pos.setXYZ(i * 2 + 1, p.x + scS.x, p.y + scS.y, p.z + scS.z);
+      }
+      pos.needsUpdate = true; tl.geo.computeVertexNormals(); tl.geo.computeBoundingSphere();
+      tl.mesh.visible = man.visible;
+    }
+  }
   /* وضعية الجسم في كل لحظة */
   function pose(J, t) {
     const v = P.v, run = Math.min(1, v / 30), sprint = Math.max(0, Math.min(1, (v - 30) / 25));
-    const air = P.y > .05 || P.vy > 0;
+    const air = P.y > .05 || P.vy > 0, side = P.side, aside = Math.abs(side);
+    J.hips.rotation.z = 0; J.spine.rotation.z = 0; J.neck.rotation.y = 0; J.neck.rotation.z = 0; J.spine.rotation.y = 0;
+    for (const s of ['L', 'R']) { J['hp' + s].rotation.z = 0; J['hp' + s].rotation.y = 0; }
     if (air) {
       const k = P.glide ? 1 : 0;
       J.spine.rotation.x = -.25 - k * .2;
@@ -156,15 +227,34 @@ function runScene() {
       J.anL.rotation.x = J.anR.rotation.x = .3;
       J.hips.position.y = 1.0;
       J.neck.rotation.x = .15;
+      /* في الهواء: الساقان تجدّفان والجسم يميل مع الاتجاه */
+      if (!P.glide) { const c = Math.sin(t * 9) * .18; J.hpL.rotation.x += c; J.hpR.rotation.x -= c; }
+      J.spine.rotation.z = -side * .2; J.neck.rotation.y = -side * .3;
+      return;
+    }
+    if (v < .5 && aside > .12) {
+      /* خطوات جانبية: الساقان تتباعدان وتتقاربان، والجسم منخفض متوازن */
+      const q = t * 13, st = Math.abs(Math.sin(q)), d = Math.sign(side);
+      const lead = d > 0 ? 'R' : 'L', trail = d > 0 ? 'L' : 'R';
+      J['hp' + lead].rotation.z = d * (.12 + st * .32); J['hp' + trail].rotation.z = -d * (.06 + (1 - st) * .14);
+      for (const s of ['L', 'R']) { J['hp' + s].rotation.x = .35; J['kn' + s].rotation.x = -.7; J['an' + s].rotation.x = .3; J['el' + s].rotation.x = 1.1; }
+      J.shL.rotation.set(-.5, 0, -.35 - st * .15); J.shR.rotation.set(-.5, 0, .35 + st * .15);
+      J.spine.rotation.x = -.28; J.spine.rotation.z = -d * .08;
+      J.neck.rotation.x = .2; J.neck.rotation.y = -d * .25;
+      J.hips.position.y = .9 + st * .05;
+      landPose(J);
       return;
     }
     if (v < .5) {
-      /* واقف: تنفّس خفيف */
-      const b = Math.sin(t * 2) * .02;
-      J.spine.rotation.x = b; J.neck.rotation.x = -b;
+      /* واقف: تنفّس خفيف، ويتلفّت أحيانًا وينقل وزنه */
+      const b = Math.sin(t * 2) * .02, look = Math.sin(t * .55) * Math.max(0, Math.sin(t * .23)) * .55;
+      J.spine.rotation.x = b; J.neck.rotation.x = -b; J.neck.rotation.y = look;
       for (const s of ['L', 'R']) { J['hp' + s].rotation.x = 0; J['kn' + s].rotation.x = 0; J['an' + s].rotation.x = 0; J['el' + s].rotation.x = .15; }
+      const w = Math.sin(t * .8) * .04;
+      J.hips.rotation.z = w; J.spine.rotation.z = -w * 1.2; J.hpL.rotation.z = -w; J.hpR.rotation.z = -w;
       J.shL.rotation.set(0, 0, -.12); J.shR.rotation.set(0, 0, .12);
-      J.hips.position.y = 1.0 + b * .3;
+      J.hips.position.y = 1.0 + b * .3 - Math.abs(w) * .3;
+      landPose(J);
       return;
     }
     /* دورة الجري: الفخذ يتأرجح، والركبة تنثني أكثر عند رجوع الساق، والذراعان عكس الساقين */
@@ -186,6 +276,42 @@ function runScene() {
     J.spine.rotation.y = Math.sin(p) * .12 * run;
     J.neck.rotation.x = .1 + sprint * .2;
     J.hips.position.y = .98 - run * .05 + Math.abs(Math.cos(p)) * .07 * (run + .3);
+    /* تأرجح الوركين وثبات الرأس */
+    J.hips.rotation.z = Math.sin(p) * .07 * (run + .2);
+    J.spine.rotation.z = -Math.sin(p) * .05 * (run + .2);
+    J.neck.rotation.x -= Math.abs(Math.cos(p)) * .06 * run;
+    /* الانعطاف: ميلان نحو الداخل، والرأس ينظر للجهة، والذراع الخارجية تنفرج للتوازن */
+    J.spine.rotation.z += -side * .22;
+    J.neck.rotation.y = -side * .4; J.neck.rotation.z = side * .12;
+    J.hpL.rotation.z = J.hpR.rotation.z = side * .1;
+    J[side > 0 ? 'shL' : 'shR'].rotation.z += (side > 0 ? -1 : 1) * aside * .5;
+    /* التسارع يميل الجسم للأمام */
+    const ac = Math.max(0, Math.min(1, P.accS / 40));
+    J.spine.rotation.x -= ac * .3; J.neck.rotation.x += ac * .12;
+    /* الكبح: ميلان للخلف وساق ممدودة للأمام كالانزلاق */
+    const br = P.brake;
+    if (br > .01) {
+      const mix = (o, k, to) => { o[k] += (to - o[k]) * br; };
+      mix(J.spine.rotation, 'x', .32); mix(J.neck.rotation, 'x', -.15);
+      mix(J.hpL.rotation, 'x', .95); mix(J.knL.rotation, 'x', -.12); mix(J.anL.rotation, 'x', -.35);
+      mix(J.hpR.rotation, 'x', -.15); mix(J.knR.rotation, 'x', -1.1); mix(J.anR.rotation, 'x', .4);
+      mix(J.shL.rotation, 'x', .9); mix(J.shR.rotation, 'x', .6); mix(J.elL.rotation, 'x', .5); mix(J.elR.rotation, 'x', .5);
+      mix(J.shL.rotation, 'z', -.5); mix(J.shR.rotation, 'z', .5);
+      mix(J.hips.position, 'y', .82);
+    }
+    landPose(J);
+  }
+  /* ارتداد الهبوط: الركبتان تنثنيان والجسم ينخفض ثم يعود */
+  function landPose(J) {
+    const l = P.land;
+    if (l <= 0) return;
+    const k = Math.sin(Math.min(1, l) * Math.PI * .5);
+    J.hips.position.y -= k * .2;
+    J.hpL.rotation.x += k * .45; J.hpR.rotation.x += k * .45;
+    J.knL.rotation.x -= k * .8; J.knR.rotation.x -= k * .8;
+    J.anL.rotation.x += k * .35; J.anR.rotation.x += k * .35;
+    J.spine.rotation.x -= k * .28;
+    J.shL.rotation.z -= k * .3; J.shR.rotation.z += k * .3;
   }
 
   /* ---------- الطبيعة ---------- */
@@ -406,6 +532,7 @@ function runScene() {
     }
     ghosts.forEach(gh => gh.g.traverse(n => gh.nodes.push(n)));
     S.manNodes = []; man.traverse(n => S.manNodes.push(n));
+    scarf = makeScarf();
     /* خطوط السرعة والمتطايرات تتبع ارتفاع البطل فوق التلال */
     lineG = new THREE.Group(); S.env.add(lineG);
     for (let i = 0; i < 46; i++) {
@@ -698,9 +825,14 @@ function runScene() {
       P.vy -= (P.glide ? 9 : 30) * dt;
       if (P.glide) P.vy = Math.max(P.vy, -2.2);
       P.y = Math.max(0, P.y + P.vy * dt);
-      if (P.y === 0) { P.vy = 0; P.jumps = 0; P.glide = false; for (let i = 0; i < 5; i++) puff(P.x, .1, .2, B().ground2, .8); }
+      if (P.y === 0) { P.land = Math.min(1, .45 + Math.max(0, -P.vy) / 30); P.vy = 0; P.jumps = 0; P.glide = false; for (let i = 0; i < 5; i++) puff(P.x, .1, .2, B().ground2, .8); }
     }
     P.flip = Math.max(0, P.flip - dt * 1.6);
+    P.land = Math.max(0, P.land - dt * 3.2);
+    if (dt > 0) { P.accS += ((P.v - P.lastV) / dt - P.accS) * Math.min(1, dt * 6); P.lastV = P.v; }
+    P.side += (Math.max(-1, Math.min(1, P.vx / 11)) - P.side) * Math.min(1, dt * 8);
+    const braking = live && wantRun < -.2 && P.v > 6 && P.y < .05;
+    P.brake += ((braking ? 1 : 0) - P.brake) * Math.min(1, dt * (braking ? 9 : 5));
     /* تبدل الطبيعة */
     if (P.dist > biomeAt) setBiome(nextBiome, true);
     paintSky(Math.min(1, dt * 1.2));
@@ -711,9 +843,12 @@ function runScene() {
       manY = g0 + P.y;
       man.position.set(P.x, manY, 0);
       man.rotation.z = -P.vx * .025;
+      man.rotation.y = -P.side * (.12 + Math.min(1, P.v / 30) * .18);
       man.rotation.x += (-slope * .5 * (P.y < .05 ? 1 : 0) - man.rotation.x) * Math.min(1, dt * 6);
       pose(man.userData.J, S.t);
       man.userData.J.hips.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
+      updateScarf(dt, S.t);
+      if (P.brake > .4 && P.v > 6 && Math.random() < .6) puff(P.x + K3.rnd(-.25, .25), .08, -.2, B().ground2, .9);
       man.visible = !(P.hitFlash > 0 && Math.floor(S.t * 20) % 2);
       shadow.position.set(P.x, g0 + .06, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
       const blur = Math.max(0, Math.min(.55, (v - 38) / 30)) * (P.y < .05 ? 1 : 0);
