@@ -65,7 +65,7 @@ function runScene() {
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
   S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
-  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null, balloons = [];
+  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null;
   const gc1 = new THREE.Color(), gc2 = new THREE.Color();
   /* ارتفاع الأرض عند نقطة في المشهد (z سالب = أمام البطل) */
   const gy = (x, z) => runH(x, P.dist - z);
@@ -423,7 +423,7 @@ function runScene() {
     return g;
   }
   /* zone: mid = حيث يجري البطل (أشياء صغيرة فقط)، edge = السفوح القريبة، far = التلال البعيدة */
-  /* ---------- لمسات الطبيعة: أسوار وفوانيس ولافتات وطواحين وبيوت وأعلام وأقواس ومناطيد ---------- */
+  /* ---------- لمسات الطبيعة: أسوار وفوانيس ولافتات وطواحين وبيوت ---------- */
   const glowMat = c => M(c, { emissive: new THREE.Color(c) });
   function fence(b) {
     const g = new THREE.Group(), wood = M(b.kind === 'pine' ? '#6B4A32' : '#A8774A');
@@ -504,65 +504,10 @@ function runScene() {
     }
     return g;
   }
-  /* بوابة فوق المسار: حبل أعلام ملونة ترفرف، أو قوس مزهر كبير */
-  function gate(b, z) {
-    const g = new THREE.Group(), base = gy(0, z), X = RUN_FREE + 1.5;
-    const hL = gy(-X, z) - base, hR = gy(X, z) - base;
-    const kind = Math.random() < .55 ? 'flags' : 'arch';
-    const pole = (x, h, H, c) => { const p = new THREE.Mesh(G('gpole' + H, () => new THREE.CylinderGeometry(.14, .18, H, 8)), M(c)); p.position.set(x, h + H / 2, 0); g.add(p); const k = new THREE.Mesh(G('gknob', () => new THREE.SphereGeometry(.24, 10, 8)), M('#F7C948')); k.position.set(x, h + H + .1, 0); g.add(k); };
-    if (kind === 'flags') {
-      const H = 11.5; pole(-X, hL, H, '#8A5A34'); pole(X, hR, H, '#8A5A34');
-      const cols = (b.id === 'winter' ? ['#D62828', '#FFFFFF', '#2E7D5B', '#F7C948'] : (b.flowers || []).concat(['#D62828', '#1E6FD9', '#F7C948', '#2EAD6B']));
-      const a = new THREE.Vector3(-X, hL + H - .2, 0), c = new THREE.Vector3(X, hR + H - .2, 0), m = a.clone().add(c).multiplyScalar(.5); m.y -= 1.6;
-      const curve = new THREE.QuadraticBezierCurve3(a, m, c);
-      const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, .035, 5), M('#4A3A2A')); g.add(rope);
-      const tri = G('gflag', () => { const sh = new THREE.Shape(); sh.moveTo(-.38, 0); sh.lineTo(.38, 0); sh.lineTo(0, -.85); sh.lineTo(-.38, 0); return new THREE.ShapeGeometry(sh); });
-      const flags = [];
-      const N = 26;
-      for (let i = 1; i < N; i++) {
-        const fl = new THREE.Mesh(tri, M(cols[i % cols.length], { side: THREE.DoubleSide })); fl.position.copy(curve.getPoint(i / N)); g.add(fl); flags.push(fl);
-      }
-      const ph = Math.random() * 6;
-      g.userData.tick = (dt, t) => flags.forEach((fl, i) => { fl.rotation.x = -.25 - Math.abs(Math.sin(t * 7 + i * .7 + ph)) * Math.min(.9, .2 + P.v / 60); fl.rotation.z = Math.sin(t * 5 + i) * .08; });
-    } else {
-      const H = 1.2; pole(-X, hL, H, '#E9DFC9'); pole(X, hR, H, '#E9DFC9');
-      const arch = new THREE.Mesh(G('garch', () => new THREE.TorusGeometry(X, .32, 8, 60, Math.PI)), M(b.trees[0])); arch.scale.y = .5; arch.position.y = H; g.add(arch);
-      const fl = b.flowers || ['#FFFFFF'];
-      for (let i = 0; i <= 30; i++) {
-        const a = i / 30 * Math.PI, r = K3.rnd(.24, .46);
-        const ball = new THREE.Mesh(G('gfl', () => new THREE.IcosahedronGeometry(1, 1)), M(i % 3 ? fl[i % fl.length] : b.trees[i % b.trees.length]));
-        ball.scale.setScalar(r * 1.4); ball.position.set(Math.cos(a) * X + K3.rnd(-.25, .25), H + Math.sin(a) * X * .5 + K3.rnd(-.25, .25), K3.rnd(-.3, .3)); g.add(ball);
-      }
-    }
-    g.userData.rot = 0;
-    return g;
-  }
-  /* مناطيد ملونة بعيدة في السماء */
-  function balloonTex() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
-    const pals = [['#D62828', '#F7C948'], ['#1E6FD9', '#FFFFFF'], ['#2EAD6B', '#F7C948'], ['#9C6ADE', '#FFB6D0'], ['#E8761E', '#FFFFFF']];
-    const p = pals[Math.floor(Math.random() * pals.length)];
-    for (let i = 0; i < 12; i++) { x.fillStyle = p[i % 2]; x.fillRect(i * 256 / 12, 0, 256 / 12 + 1, 64); }
-    return K3.texture(c);
-  }
-  function balloon() {
-    const g = new THREE.Group();
-    const env = new THREE.Mesh(G('benv', () => { const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; pts.push(new THREE.Vector2(Math.sin(a) * (1 - .45 * Math.max(0, -Math.cos(a)) ** 1.6) * 1.6, -Math.cos(a) * 1.9)); } return new THREE.LatheGeometry(pts, 24); }), new THREE.MeshLambertMaterial({ map: balloonTex() }));
-    env.rotation.x = Math.PI; g.add(env);
-    const bask = new THREE.Mesh(G('bbask', () => new THREE.BoxGeometry(.6, .45, .6)), M('#8A5A34')); bask.position.y = -2.75; g.add(bask);
-    for (const [x, z] of [[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25]]) { const r = new THREE.Mesh(G('brope', () => new THREE.CylinderGeometry(.015, .015, .9, 3)), M('#4A3A2A')); r.position.set(x, -2.2, z); g.add(r); }
-    return g;
-  }
-  function resetBalloon(bl, any) {
-    bl.g.position.set((Math.random() < .5 ? -1 : 1) * K3.rnd(18, 70), K3.rnd(24, 46), any ? K3.rnd(-220, -40) : K3.rnd(-240, -200));
-    bl.g.scale.setScalar(K3.rnd(2.2, 3.6)); bl.ph = Math.random() * 6; bl.y0 = bl.g.position.y;
-  }
   function addDeco(z, side, zone) {
     const b = B(), r = Math.random();
     let g, x;
-    if (zone === 'gate') {
-      g = gate(b, z); x = 0;
-    } else if (zone === 'mid') {
+    if (zone === 'mid') {
       g = r < .3 ? flowerPatch(b) : r < .55 ? grassClump(b) : r < .72 ? pebbles(b) : r < .86 ? mushrooms(b) : branch(b);
       x = K3.rnd(-RUN_FREE, RUN_FREE);
     } else if (zone === 'edge') {
@@ -656,9 +601,7 @@ function runScene() {
       if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'edge');
       if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
     }
-    for (let z = -40; z > -RUN_FAR; z -= 62) addDeco(z, 0, 'gate');
-    balloons = [];
-    for (let i = 0; i < 6; i++) { const bl = { g: balloon() }; resetBalloon(bl, true); world.add(bl.g); balloons.push(bl); }
+
     /* البطل */
     man = stickman(); man.scale.setScalar(1.15); world.add(man);
     shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25, depthWrite: false }));
@@ -938,6 +881,7 @@ function runScene() {
 
   let shake = 0, ghostT = 0, manY = 0, camY = 3;
   const tmpV = new THREE.Vector3();
+  S._decos = decos;
   S.onFrame = dt => {
     if (!world) return;
     const live = S.started && !Play.finished;
@@ -1017,12 +961,6 @@ function runScene() {
       if (d.g.userData.tick) d.g.userData.tick(dt, S.t);
       if (d.z > 14) { world.remove(d.g); decos.splice(i, 1); addDeco(d.z - RUN_FAR - 14, d.side, d.zone); }
     }
-    balloons.forEach(bl => {
-      bl.g.position.z += (v * .12 + .6) * dt;
-      bl.g.position.y = bl.y0 + Math.sin(S.t * .5 + bl.ph) * 1.2;
-      bl.g.rotation.y += dt * .1;
-      if (bl.g.position.z > 40) resetBalloon(bl, false);
-    });
     /* ما يتطاير */
     if (petals) {
       const pos = petals.geometry.attributes.position;
