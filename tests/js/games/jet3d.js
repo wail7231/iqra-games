@@ -6,7 +6,8 @@
 
 let JET = null;
 const J_VIEW = 180;
-const J_X = 16, J_Y0 = 3.5, J_Y1 = 22;
+const J_X = 30, J_Y0 = 3.5, J_Y1 = 26;   // ممر عريض
+const RING_R = 3.1;
 const J_SPEED = 30, J_TURBO = 54;
 
 const PLANE_STYLE = {
@@ -201,12 +202,31 @@ function jetScene() {
     if (!th.dark && th.deco !== 'space') for (let i = 0; i < 3; i++) { const t = K3.prop(th, 1); t.position.set(K3.rnd(-r * .5, r * .5), h + .2, K3.rnd(-r * .5, r * .5)); g.add(t); }
     return g;
   }
+  function field(th) {
+    const g = new THREE.Group();
+    const base = new THREE.Color(th.ground);
+    const cols = [base.clone().offsetHSL(.03, .05, -.06), base.clone().offsetHSL(-.04, .08, .05), base.clone().offsetHSL(.08, -.05, .02), base.clone().offsetHSL(0, 0, -.1)];
+    const w = K3.rnd(10, 18), d = K3.rnd(12, 22);
+    const m = new THREE.Mesh(G('field', () => new THREE.PlaneGeometry(1, 1)), M('#' + cols[Math.floor(Math.random() * cols.length)].getHexString()));
+    m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.y = .03; g.add(m);
+    /* خطوط حراثة */
+    const n = Math.floor(w / 2.2);
+    for (let i = 0; i < n; i++) { const l = new THREE.Mesh(G('furrow', () => new THREE.PlaneGeometry(.25, 1)), M('#' + base.clone().offsetHSL(0, 0, -.16).getHexString())); l.rotation.x = -Math.PI / 2; l.scale.y = d * .92; l.position.set(-w / 2 + (i + .5) * w / n, .04, 0); g.add(l); }
+    return g;
+  }
+  function grove(th) {
+    const g = new THREE.Group(), n = 4 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) { const t = K3.prop(th, K3.rnd(1.8, 2.8)); t.position.set(K3.rnd(-5, 5), 0, K3.rnd(-5, 5)); g.add(t); }
+    return g;
+  }
   function addDeco(D) {
     const th = K3.theme(), r = Math.random();
     let g, x;
-    if (r < .22) { g = mesa(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 6, J_X + 40); }
-    else if (r < .4) { g = K3.cloud(K3.rnd(1.8, 3.2), th.dark ? '#4A5A90' : '#FFFFFF', .9); x = K3.rnd(-40, 40); g.position.y = K3.rnd(24, 34); g.userData.cloud = true; }
-    else { g = K3.prop(th, K3.rnd(2, 3.4)); x = K3.rnd(-60, 60); if (Math.abs(x) < 7) x += 14 * Math.sign(x || 1); }
+    if (!th.dark && th.deco !== 'space' && th.deco !== 'paper' && r < .3) { g = field(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(8, 60); }
+    else if (r < .48) { g = grove(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(9, 55); }
+    else if (r < .6) { g = mesa(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 8, J_X + 45); }
+    else if (r < .72) { g = K3.cloud(K3.rnd(1.8, 3.2), th.dark ? '#4A5A90' : '#FFFFFF', .9); x = K3.rnd(-40, 40); g.position.y = K3.rnd(24, 34); g.userData.cloud = true; }
+    else { g = K3.prop(th, K3.rnd(2, 3.4)); x = K3.rnd(-60, 60); if (Math.abs(x) < 10) x += 16 * Math.sign(x || 1); }
     g.position.x = x;
     S.env.add(g);
     decos.push({ g, D });
@@ -217,10 +237,10 @@ function jetScene() {
     const g = new THREE.Group();
     const gold = new THREE.MeshPhongMaterial({ color: th.gold, emissive: new THREE.Color(th.gold).multiplyScalar(.35), shininess: 100, specular: new THREE.Color('#FFFFFF') });
     const spin = new THREE.Group(); g.add(spin);
-    spin.add(new THREE.Mesh(G('jring', () => new THREE.TorusGeometry(2.4, .22, 12, 44)), gold));
-    for (let i = 0; i < 8; i++) { const l = sprite('#FFFFFF', .6, .9, true); const t = i / 8 * Math.PI * 2; l.position.set(Math.cos(t) * 2.4, Math.sin(t) * 2.4, .2); spin.add(l); }
-    g.add(sprite(th.gold, 6.5, .2, true));
-    const pl = K3.plate(a.t, 4, 1.1, { px: 70 }); pl.position.y = 3.5; g.add(pl);
+    spin.add(new THREE.Mesh(G('jring', () => new THREE.TorusGeometry(RING_R, .28, 12, 48)), gold));
+    for (let i = 0; i < 10; i++) { const l = sprite('#FFFFFF', .7, .9, true); const t = i / 10 * Math.PI * 2; l.position.set(Math.cos(t) * RING_R, Math.sin(t) * RING_R, .2); spin.add(l); }
+    g.add(sprite(th.gold, 8, .2, true));
+    const pl = K3.plate(a.t, 7, 2, { px: 110 }); pl.position.y = RING_R + 2; g.add(pl);
     g.userData = { a, pl, spin };
     return g;
   }
@@ -250,7 +270,7 @@ function jetScene() {
     rot.add(new THREE.Mesh(G('twh', () => new THREE.SphereGeometry(.4, 12, 10)), M('#ECEFF1')));
     for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(G('twb', () => new THREE.BoxGeometry(.35, 6, .1)), M('#FFFFFF')); b.geometry.translate(0, 0, 0); const arm = new THREE.Group(); arm.rotation.z = i / 3 * Math.PI * 2; b.position.y = 3.1; arm.add(b); const tip = new THREE.Mesh(G('twt', () => new THREE.BoxGeometry(.36, .8, .11)), M('#E53935')); tip.position.y = 5.7; arm.add(tip); rot.add(arm); }
     const base = new THREE.Mesh(G('twbase', () => new THREE.CylinderGeometry(2.2, 2.8, 1.2, 10)), M(th.ground2)); base.position.y = .5; g.add(base);
-    g.userData = { rot, h, col: [{ y: h, r: 5.6, x: 0 }, { y: h * .5, r: .8 }, { y: h * .2, r: .9 }] };
+    g.userData = { rot, h, col: [{ y: h, r: 6.2, blades: true }, { y: h * .7, r: .7 }, { y: h * .4, r: .8 }, { y: h * .12, r: 1 }] };
     return g;
   }
   function storm() {
@@ -279,35 +299,43 @@ function jetScene() {
     g.userData = { core, col: [{ y: 0, r: 1.6 }] };
     return g;
   }
-  function spawnSet(D0) {
+  function spawnSet(D0, D1) {
     const th = K3.theme();
-    for (let D = D0; D < D0 + 90; D += K3.rnd(16, 24)) {
+    for (let D = D0; D < D1; D += K3.rnd(20, 30)) {
       const r = Math.random();
-      let g, kind, x = K3.rnd(-J_X + 2, J_X - 2), y = K3.rnd(J_Y0 + 2, J_Y1 - 3);
+      let g, kind, x = K3.rnd(-J_X + 3, J_X - 3), y = K3.rnd(J_Y0 + 2, J_Y1 - 3);
       if (r < .22) { kind = 'balloon'; g = balloon(th); }
-      else if (r < .42) { kind = 'mine'; g = mine(); }
-      else if (r < .58) { kind = 'turbine'; g = turbine(th); y = 0; }
-      else if (r < .7) { kind = 'storm'; g = storm(); }
-      else if (r < .8) { kind = 'arch'; g = arch(th); x = K3.rnd(-4, 4); y = 0; }
+      else if (r < .4) { kind = 'mine'; g = mine(); }
+      else if (r < .56) { kind = 'turbine'; g = turbine(th); y = 0; }
+      else if (r < .68) { kind = 'storm'; g = storm(); }
+      else if (r < .78) { kind = 'arch'; g = arch(th); x = K3.rnd(-J_X + 9, J_X - 9); y = 0; }
       else { kind = 'turbo'; g = turboOrb(); }
       g.position.set(x, y, 0);
       S.env.add(g);
       items.push({ kind, g, D, x, y, done: false, t: Math.random() * 6 });
     }
   }
+  /* حلقة واحدة لكل إجابة، في موضع ومسافة مختلفين (كالتزلج) */
   function spawnRow(D) {
     const th = K3.theme();
     if (!S.queue || S.queue.q !== S.q || !S.queue.list.length) S.queue = { q: S.q, list: shuffle(mixAnswers(S.q, Infinity, S.collected)) };
     S.queue.list = S.queue.list.filter(a => !S.collected.includes(a.t));
     if (!S.queue.list.length) S.queue.list = shuffle(mixAnswers(S.q, Infinity, S.collected));
-    const n = Math.min(S.queue.list.length, Math.random() < .5 ? 2 : 3);
-    const answers = S.queue.list.splice(0, n);
-    const spots = shuffle([[-9, 8], [0, 14], [9, 8], [-6, 17], [6, 5], [0, 7]]).slice(0, n);
+    const a = S.queue.list.shift();
+    let x, y, tries = 0;
+    do { x = K3.rnd(-J_X + 5, J_X - 5); y = K3.rnd(J_Y0 + 3, J_Y1 - 5); tries++; }
+    while (S.lastRing && Math.hypot(x - S.lastRing[0], y - S.lastRing[1]) < 9 && tries < 20);
+    S.lastRing = [x, y];
     const row = { kind: 'row', D, q: S.q, rings: [], done: false, g: new THREE.Group() };
-    answers.forEach((a, k) => { const r = ring(a, th); r.position.set(spots[k][0] + K3.rnd(-1, 1), spots[k][1], 0); row.g.add(r); row.rings.push(r); });
+    const rg = ring(a, th); rg.position.set(x, y, 0); row.g.add(rg); row.rings.push(rg);
     S.env.add(row.g);
+    if (S.lastRowD != null && D - S.lastRowD > 40) spawnSet(S.lastRowD + 18, D - 18);
     items.push(row);
-    spawnSet(D - 110);
+    S.lastRowD = D;
+  }
+  function fillRows() {
+    while (items.filter(it => it.kind === 'row' && !it.done && !it.dead && it.q === S.q).length < 3)
+      spawnRow(Math.max(P.dist + 90, (S.lastRowD || P.dist) + K3.rnd(60, 80)));
   }
 
   S.onTheme = th => {
@@ -323,12 +351,13 @@ function jetScene() {
     } else S.river = null;
     K3.horizon(S, th, { radius: 150 });
     K3.weather(S, th, { w: 30, h: 24, d: 80, cz: -30 });
-    for (let D = P.dist - 10; D < P.dist + J_VIEW; D += 6) addDeco(D + K3.rnd(-3, 3));
+    for (let D = P.dist - 10; D < P.dist + J_VIEW; D += 4) addDeco(D + K3.rnd(-3, 3));
     plane = planeMesh(Play.cfg.theme); S.env.add(plane);
     S.trails = [];
     for (let i = 0; i < 40; i++) { const t = sprite('#FFFFFF', .35, 0); S.env.add(t); S.trails.push({ m: t, life: 0 }); }
     for (let i = 0; i < 40; i++) { const l = new THREE.Mesh(G('line', () => new THREE.BoxGeometry(.04, .04, 1)), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false })); resetLine(l, true); S.env.add(l); lines.push(l); }
-    if (S.q && !S.answered) spawnRow(P.dist + 150);
+    S.lastRowD = null;
+    if (S.q && !S.answered) fillRows();
   };
   function resetLine(l, any) { l.userData.ox = K3.rnd(-12, 12); l.userData.oy = K3.rnd(-6, 8); l.userData.z = any ? K3.rnd(-50, 6) : -50; l.scale.z = K3.rnd(3, 7); }
 
@@ -358,9 +387,9 @@ function jetScene() {
   function passRow(row) {
     row.done = true;
     if (row.q !== S.q || S.answered || Play.roundDone) return;
-    const r = row.rings.find(g => Math.hypot(g.position.x - P.x, g.position.y - P.y) < 2.4);
+    const r = row.rings.find(g => Math.hypot(g.position.x - P.x, g.position.y - P.y) < RING_R);
     if (!r) return;
-    const a = r.userData.a, wp = new THREE.Vector3(r.position.x, r.position.y + 3.5, 0); row.g.localToWorld(wp);
+    const a = r.userData.a, wp = new THREE.Vector3(r.position.x, r.position.y + RING_R + 2, 0); row.g.localToWorld(wp);
     if (a.ok) {
       K3.tint(r, '#4CAF50', .6); r.userData.win = 1;
       P.charges = Math.min(3, P.charges + 1);
@@ -384,14 +413,31 @@ function jetScene() {
     S.need = needAll(q) ? answersOf(q).length : 1;
     if (!plane) return;
     items.filter(it => it.kind === 'row' && !it.done).forEach(it => { S.env.remove(it.g); it.dead = true; });
-    spawnRow(P.dist + 150);
+    S.lastRowD = null;
+    fillRows();
   };
-  function collide(it) {
+  function collide(it, dz) {
     const cs = it.g.userData.col; if (!cs) return false;
+    const wing = (plane && plane.userData.style === 'paper') ? 2.4 : 3.1;
+    const hx = wing * Math.abs(Math.cos(P.roll)) + .35, hy = .45 + wing * Math.abs(Math.sin(P.roll));
+    const boxHit = (cx, cy, rad) => {
+      const qx = Math.max(-hx, Math.min(hx, cx - P.x)), qy = Math.max(-hy, Math.min(hy, cy - P.y));
+      return Math.hypot(cx - P.x - qx, cy - P.y - qy) < rad;
+    };
     return cs.some(c => {
-      if (c.pillar) return Math.abs(P.x - (it.x + c.x)) < c.r + .8;
-      if (c.beam) return Math.abs(P.y - c.y) < c.r + .6 && Math.abs(P.x - it.x) < 9;
-      return Math.hypot(P.x - (it.x + (c.x || 0)), P.y - (it.y + c.y)) < c.r + .8;
+      if (Math.abs(dz) > (c.r || 1) * .8 + 1.2) return false;
+      if (c.pillar) return Math.abs(P.x - (it.x + c.x)) < c.r + hx * .9 && P.y < 22;
+      if (c.beam) return Math.abs(P.y - c.y) < c.r + hy && Math.abs(P.x - it.x) < 8.5;
+      if (c.blades) {
+        /* المروحة: الاصطدام بالشفرات فقط لا بالدائرة كلها */
+        const dx = P.x - it.x, dy = P.y - (it.y + c.y), d = Math.hypot(dx, dy);
+        if (d > c.r + hx) return false;
+        if (d < 1.2) return true;
+        const ang = Math.atan2(dx, dy), rot = it.g.userData.rot.rotation.z;
+        for (let i = 0; i < 3; i++) { let k = ang + rot + i / 3 * Math.PI * 2; k = Math.atan2(Math.sin(k), Math.cos(k)); if (Math.abs(k) * d < .5 + Math.min(hx, hy) * .8) return true; }
+        return false;
+      }
+      return boxHit(it.x + (c.x || 0), it.y + c.y, c.r * .9);
     });
   }
 
@@ -452,14 +498,14 @@ function jetScene() {
       if (it.kind === 'turbine') u.rot.rotation.z += dt * 1.6;
       if (it.kind === 'storm') { const f = Math.max(0, Math.sin(it.t * 2.3) * 3 - 2.4); u.flash.material.opacity = f; u.bolt.material.opacity = f > .1 ? 1 : 0; }
       if (it.kind === 'turbo') { u.core.rotation.y += dt * 3; u.core.rotation.x += dt; }
-      if (!it.done && Math.abs(z) < (it.kind === 'storm' ? 3 : 1.6) && collide(it)) {
+      if (!it.done && Math.abs(z) < 8 && collide(it, z)) {
         it.done = true;
         if (it.kind === 'turbo') { P.charges = Math.min(3, P.charges + 1); FX.play('good'); S.env.remove(it.g); it.dead = true; }
         else hurt(it.kind === 'storm');
       }
     });
     for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.dead || P.dist - it.D > 25) { S.env.remove(it.g); items.splice(i, 1); } }
-    if (live && S.q && !S.answered && !Play.roundDone && items.filter(it => it.kind === 'row' && !it.done && !it.dead && it.q === S.q).length < 2) spawnRow(Math.max(P.dist + 160, far + 70));
+    if (live && S.q && !S.answered && !Play.roundDone) fillRows();
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; const k = Math.max(0, p.life / p.max); p.m.position.addScaledVector(p.v, dt); p.m.position.z += v * dt; p.m.scale.setScalar(1 + (1 - k) * 2.5); p.m.material.opacity = k * .5; if (p.life <= 0) { S.env.remove(p.m); parts.splice(i, 1); } }
     const lk = Math.max(0, (v - 32) / 22) + (P.turbo > 0 ? .3 : 0);
     lines.forEach(l => { l.userData.z += v * 2 * dt; l.position.set(P.x + l.userData.ox, P.y + l.userData.oy, l.userData.z); l.material.opacity = Math.min(.5, lk * .5); if (l.userData.z > 8) resetLine(l); });
