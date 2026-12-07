@@ -120,7 +120,7 @@ function runScene() {
     });
     const torso = new THREE.Mesh(torsoGeo, mt); torso.scale.z = .72; spine.add(torso);
     const neck = new THREE.Group(); neck.position.y = .62; spine.add(neck);
-    neck.add(limb(-.13, .042, .036)).position.y = 0;
+    const nk = limb(.14, .036, .044); nk.rotation.x = Math.PI; neck.add(nk);
     const head = ball(.165); head.position.set(0, .25, -.01); head.scale.set(.94, 1.1, 1); neck.add(head);
     const J = { root, hips, spine, neck };
     for (const s of [-1, 1]) {
