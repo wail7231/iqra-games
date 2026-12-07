@@ -406,19 +406,35 @@ function runScene() {
     }
     ghosts.forEach(gh => gh.g.traverse(n => gh.nodes.push(n)));
     S.manNodes = []; man.traverse(n => S.manNodes.push(n));
-    /* خطوط السرعة */
+    /* خطوط السرعة والمتطايرات تتبع ارتفاع البطل فوق التلال */
+    lineG = new THREE.Group(); S.env.add(lineG);
     for (let i = 0; i < 46; i++) {
       const l = new THREE.Mesh(G('line', () => new THREE.BoxGeometry(.03, .03, 1)), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false }));
-      resetLine(l, true); S.env.add(l); lines.push(l);
+      resetLine(l, true); lineG.add(l); lines.push(l);
     }
     /* ما يتطاير في الهواء: بتلات أو أوراق أو ثلج أو لقاح */
     const n = 160, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) pos.set([K3.rnd(-25, 25), K3.rnd(0, 12), K3.rnd(-80, 8)], i * 3);
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     petals = new THREE.Points(geo, new THREE.PointsMaterial({ color: biome.fx, size: .28, map: K3.dotTex(), transparent: true, depthWrite: false }));
-    S.env.add(petals);
-    if (S.q && !S.answered) spawnRow(-110);
+    lineG.add(petals);
+    S.lastRingX = 0; S.lastRowZ = -40;
+    if (S.q && !S.answered) fillRows();
   };
+  /* تشكيل الأرض: كل رأس يأخذ ارتفاعه ولونه من موضعه الحقيقي على الطريق */
+  function shapeGround() {
+    const p = groundGeo.attributes.position, c = groundGeo.attributes.color, t = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), w = P.dist - z, h = runH(x, w);
+      p.setY(i, h);
+      const n = .5 + .5 * Math.sin(x * .19 + w * .13) * Math.sin(w * .071 - x * .11 + 1.3);
+      t.copy(gc1).lerp(gc2, n * .85);
+      const lift = Math.min(.12, Math.max(-.08, (h - 2) * .012));
+      c.setXYZ(i, Math.min(1, t.r + lift), Math.min(1, t.g + lift), Math.min(1, t.b + lift));
+    }
+    p.needsUpdate = true; c.needsUpdate = true;
+    groundGeo.computeVertexNormals();
+  }
   function resetLine(l, any) {
     const a = Math.random() * Math.PI * 2, r = K3.rnd(2.5, 7);
     l.position.set(Math.cos(a) * r * 1.4, 2.4 + Math.sin(a) * r * .7, any ? K3.rnd(-40, 6) : -40);
