@@ -445,44 +445,64 @@ function runScene() {
   function ring(a) {
     const g = new THREE.Group();
     const gold = new THREE.MeshPhongMaterial({ color: '#FFC83D', emissive: new THREE.Color('#7A4A00'), shininess: 100, specular: new THREE.Color('#FFFFFF') });
-    const tor = new THREE.Mesh(G('ring', () => new THREE.TorusGeometry(1.55, .16, 12, 40)), gold);
+    const tor = new THREE.Mesh(G('ring', () => new THREE.TorusGeometry(RING_R, .2, 14, 48)), gold);
     g.add(tor);
-    const inner = new THREE.Mesh(G('ringin', () => new THREE.TorusGeometry(1.32, .05, 8, 40)), M('#FFF3B0', { emissive: new THREE.Color('#806000') }));
+    const inner = new THREE.Mesh(G('ringin', () => new THREE.TorusGeometry(RING_R - .28, .06, 8, 48)), M('#FFF3B0', { emissive: new THREE.Color('#806000') }));
     g.add(inner);
-    const glow = sprite('#FFE07A', 4.4, .35, true); g.add(glow);
-    const plate = K3.plate(a.t, 3.4, 1, { px: 70 });
-    plate.position.y = 2.45; g.add(plate);
-    const post = new THREE.Mesh(G('post', () => new THREE.CylinderGeometry(.06, .06, 1, 6)), M('#B88A1E'));
-    g.userData = { a, tor, glow, post };
+    const glow = sprite('#FFE07A', RING_R * 2.9, .35, true); g.add(glow);
+    /* لافتة كبيرة واضحة من بعيد، على عمودين ذهبيين فوق الحلقة */
+    const plate = K3.plate(a.t, 6.4, 1.9, { px: 110 });
+    plate.position.y = RING_R + 1.75; g.add(plate);
+    for (const s of [-1, 1]) {
+      const post = new THREE.Mesh(G('post', () => new THREE.CylinderGeometry(.07, .07, 1, 6)), M('#B88A1E'));
+      post.position.set(s * 1.4, RING_R + .45, -.02); post.scale.y = .9; g.add(post);
+    }
+    g.userData = { a, tor, glow, plate };
     return g;
   }
+  /* كل صف حلقة واحدة في موضع عشوائي بعيد عن السابقة (كبوابات التزلج) */
   function spawnRow(z) {
     if (!S.queue || S.queue.q !== S.q || !S.queue.list.length) S.queue = { q: S.q, list: shuffle(mixAnswers(S.q, Infinity, S.collected)) };
     S.queue.list = S.queue.list.filter(a => !S.collected.includes(a.t));
     if (!S.queue.list.length) S.queue.list = shuffle(mixAnswers(S.q, Infinity, S.collected));
-    /* صف من حلقتين أو ثلاث: بعضها على الأرض وبعضها عاليًا يحتاج قفزة */
-    const n = Math.min(S.queue.list.length, Math.random() < .5 ? 2 : 3);
-    const answers = S.queue.list.splice(0, n);
-    const xs = shuffle(n === 2 ? [-3.4, 3.4] : [-4.6, 0, 4.6]);
-    const row = { kind: 'row', z, q: S.q, rings: [], done: false, g: new THREE.Group() };
-    answers.forEach((a, k) => {
-      const r = ring(a), high = Math.random() < .4;
-      r.position.set(xs[k] + K3.rnd(-.4, .4), high ? K3.rnd(5.2, 6.5) : 1.75, 0);
-      r.userData.high = high;
-      if (high) {
-        /* حلقة عالية: أمامها نابض أصفر يرمي البطل إليها */
-        const spring = springPad(); spring.position.set(r.position.x, 0, z + 14); world.add(spring);
-        items.push({ kind: 'spring', g: spring, z: z + 14, x: r.position.x, done: false, parent: row });
-      }
-      row.g.add(r); row.rings.push(r);
-    });
-    row.g.position.z = z;
+    const a = S.queue.list.shift();
+    const xs = [-10, -5, 0, 5, 10].filter(x => Math.abs(x - S.lastRingX) >= 5);
+    const x = xs[Math.floor(Math.random() * xs.length)] + K3.rnd(-1, 1);
+    S.lastRingX = x; S.lastRowZ = z;
+    const row = { kind: 'row', z, x, q: S.q, rings: [], done: false, g: new THREE.Group() };
+    const r = ring(a), high = Math.random() < .3;
+    r.position.set(x, (high ? K3.rnd(5.6, 6.6) : RING_R + .25), 0);
+    r.userData.high = high;
+    if (high) {
+      /* حلقة عالية: أمامها نابض أصفر يرمي البطل إليها */
+      const spring = springPad(); spring.position.set(x, gy(x, z + 14), z + 14); world.add(spring);
+      items.push({ kind: 'spring', g: spring, z: z + 14, x, done: false, parent: row });
+    }
+    row.g.add(r); row.rings.push(r);
+    row.g.position.set(0, gy(x, z), z);
     world.add(row.g);
     items.push(row);
     /* بين الصفوف: روبوت، ولوح دفع، وجذع يُقفز فوقه */
-    if (Math.random() < .85) spawnRobot(z + K3.rnd(30, 42));
-    if (Math.random() < .7) { const x = K3.rnd(-RUN_W + 1.5, RUN_W - 1.5), pad = boostPad(); pad.position.set(x, .03, 0); world.add(pad); items.push({ kind: 'pad', g: pad, z: z + 55, x, done: false }); pad.position.z = z + 55; }
-    if (Math.random() < .6) { const x = K3.rnd(-RUN_W + 2.5, RUN_W - 2.5), log = logBar(); log.position.set(x, 0, z + 22); world.add(log); items.push({ kind: 'log', g: log, z: z + 22, x, done: false }); }
+    if (Math.random() < .7) spawnRobot(z + K3.rnd(24, 34));
+    if (Math.random() < .55) { const px = K3.rnd(-RUN_W, RUN_W), pz = z + K3.rnd(36, 46), pad = boostPad(); place(pad, px, pz, .04); items.push({ kind: 'pad', g: pad, z: pz, x: px, done: false }); }
+    if (Math.random() < .5) { const lx = K3.rnd(-RUN_W, RUN_W), lz = z + K3.rnd(16, 22), log = logBar(); place(log, lx, lz, 0); items.push({ kind: 'log', g: log, z: lz, x: lx, done: false }); }
+  }
+  /* يضع الشيء على الأرض ويميله مع انحدارها */
+  function place(g, x, z, lift) {
+    g.position.set(x, gy(x, z) + lift, z);
+    g.rotation.x = Math.atan2(gy(x, z - 1) - gy(x, z + 1), 2);
+    g.rotation.z = Math.atan2(gy(x + 1, z) - gy(x - 1, z), 2) * -1;
+    world.add(g);
+  }
+  /* ثلاث حلقات أمام البطل دائمًا، على مسافات متفاوتة */
+  function fillRows() {
+    if (!S.q || S.answered || Play.roundDone) return;
+    let ahead = items.filter(it => it.kind === 'row' && !it.done && !it.dead && it.q === S.q);
+    while (ahead.length < 3) {
+      const last = ahead.reduce((m, it) => Math.min(m, it.z), 0);
+      spawnRow(Math.min(-85, (ahead.length ? last : -30) - K3.rnd(55, 75)));
+      ahead = items.filter(it => it.kind === 'row' && !it.done && !it.dead && it.q === S.q);
+    }
   }
   function springPad() {
     const g = new THREE.Group();
