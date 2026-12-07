@@ -222,7 +222,7 @@ function jetScene() {
   function addDeco(D) {
     const th = K3.theme(), r = Math.random();
     let g, x;
-    if (!th.dark && th.deco !== 'space' && th.deco !== 'paper' && r < .3) { g = field(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(8, 60); }
+    if (!th.dark && th.deco !== 'space' && th.deco !== 'paper' && r < .3) { g = field(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(0, 60); }
     else if (r < .48) { g = grove(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 5, 62); }
     else if (r < .6) { g = mesa(th); x = (Math.random() < .5 ? -1 : 1) * K3.rnd(J_X + 8, J_X + 45); }
     else if (r < .72) { g = K3.cloud(K3.rnd(1.8, 3.2), th.dark ? '#4A5A90' : '#FFFFFF', .9); x = K3.rnd(-40, 40); g.position.y = K3.rnd(24, 34); g.userData.cloud = true; }
