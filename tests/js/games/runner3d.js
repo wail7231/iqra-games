@@ -13,7 +13,7 @@ const RUN_BOOST = 74;         // سرعة الدفعة
 
 /* ---------- الطبيعة: كل واحدة بسمائها وأرضها وأشجارها وما يتطاير فيها ---------- */
 const RUN_BIOMES = [
-  { id: 'meadow', name: 'المروج', sky: ['#4FAEEB', '#DDF2FF'], ground: '#62B548', ground2: '#4E9C3A', path: '#D8B577', trees: ['#3E9A3A', '#58B848', '#2F7F33', '#7CC95A'], trunk: '#7A5230', flowers: ['#FFFFFF', '#F7C948', '#E5559A', '#B98AF0'], fx: '#FFFFFF', kind: 'round' },
+  { id: 'meadow', name: 'المروج', sky: ['#4FAEEB', '#DDF2FF'], ground: '#62B548', ground2: '#4E9C3A', path: '#D8B577', trees: ['#3E9A3A', '#58B848', '#2F7F33', '#7CC95A'], trunk: '#7A5230', flowers: ['#FFFFFF', '#F7C948', '#E5559A', '#B98AF0'], fx: '#F4F1A8', kind: 'round' },
   { id: 'sakura', name: 'ساكورا', sky: ['#7FC0EE', '#FCE6F0'], ground: '#7EC062', ground2: '#68AA50', path: '#E6C9A0', trees: ['#F7A8C8', '#F48FB8', '#FBC6DA', '#F5B5CF'], trunk: '#5A3A2A', flowers: ['#FBC6DA', '#FFFFFF', '#F48FB8'], fx: '#F9B4CF', kind: 'sakura' },
   { id: 'autumn', name: 'الخريف', sky: ['#F0A055', '#FCE4C4'], ground: '#C8924A', ground2: '#AE7838', path: '#E9CFA0', trees: ['#E8761E', '#C93D1E', '#E9B02B', '#D45A1A'], trunk: '#5E3A1E', flowers: ['#E8761E', '#E9B02B', '#A8432A'], fx: '#E8761E', kind: 'round' },
   { id: 'valley', name: 'وادي الأزهار', sky: ['#62BDE6', '#EAF8EE'], ground: '#55AE55', ground2: '#438F45', path: '#D9C08A', trees: ['#9C6ADE', '#B48CF0', '#58B848', '#8A5BD0'], trunk: '#6A4A30', flowers: ['#E5559A', '#F7C948', '#9C6ADE', '#FFFFFF', '#FF7A45'], fx: '#FFF3B0', kind: 'round', lakes: true },
@@ -316,7 +316,7 @@ function runScene() {
     K3.horizon(S, K3.THEMES.garden, { radius: 128, y: -1 });
     for (let z = 8; z > -RUN_FAR; z -= 6) { addDeco(z + K3.rnd(-2, 2), -1); addDeco(z + K3.rnd(-2, 2), 1); if (Math.random() < .7) addDeco(z, Math.random() < .5 ? -1 : 1, true); }
     /* البطل */
-    man = stickman(); world.add(man);
+    man = stickman(); man.scale.setScalar(1.15); world.add(man);
     shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; world.add(shadow);
     /* دائرة ضبابية حول الساقين عند السرعة الجنونية (كدوّامة الأقدام) */
@@ -602,7 +602,7 @@ function runScene() {
         gh.nodes.forEach((n, i) => { const s = S.manNodes[i]; n.position.copy(s.position); n.rotation.copy(s.rotation); n.scale.copy(s.scale); });
         gh.m.color.set(P.boost > 0 ? '#7DF9FF' : '#30303A');
       }
-      ghosts.forEach(gh => { if (gh.life <= 0) { gh.g.visible = false; return; } gh.life -= dt * 4; gh.g.position.z += v * dt; gh.m.opacity = Math.max(0, gh.life) * .35; });
+      ghosts.forEach(gh => { if (gh.life <= 0) { gh.g.visible = false; return; } gh.life -= dt * 6; gh.g.position.z += v * dt * .5; gh.m.opacity = Math.max(0, gh.life) * .2; });
       if (v > 4 && P.y < .05 && Math.random() < v / 60) puff(P.x + K3.rnd(-.2, .2), .1, .3, B().ground2, .5 + v / 80);
     }
     /* الأرض والممر */
@@ -724,8 +724,8 @@ function runScene() {
     camera.fov += ((62 + Math.min(26, v * .4) + (P.boost > 0 ? 6 : 0)) - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
     camera.position.x += (P.x * .75 - camera.position.x) * Math.min(1, dt * 5) + K3.rnd(-sp, sp);
-    camera.position.y += (3.2 + P.y * .55 - camera.position.y) * Math.min(1, dt * 4) + K3.rnd(-sp, sp);
-    camera.position.z = 6.8 - Math.min(1.5, v * .025);
+    camera.position.y += (2.7 + P.y * .55 - camera.position.y) * Math.min(1, dt * 4) + K3.rnd(-sp, sp);
+    camera.position.z = 5.6 - Math.min(1.2, v * .02);
     camera.lookAt(camera.position.x * .8, 1.4 + P.y * .4, -12);
     sky.position.set(camera.position.x, 0, camera.position.z);
     /* العدّاد */
