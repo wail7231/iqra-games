@@ -47,7 +47,7 @@ function runStyles() {
 
 function runScene() {
   runStyles();
-  const S = K3.create({ fov: 62, fogNear: 50, fogFar: RUN_FAR, ratio: .6 });
+  const S = K3.create({ fov: 62, fogNear: 55, fogFar: RUN_FAR + 15, ratio: .6 });
   const { scene, camera } = S;
   const joy = K3.joystick(S);
   const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0 };
@@ -313,7 +313,7 @@ function runScene() {
     }
     sky.userData.top.set(biome.sky[0]); sky.userData.bot.set(biome.sky[1]);
     paintSky(1);
-    K3.horizon(S, K3.THEMES.garden, { radius: 170, y: -1 });
+    K3.horizon(S, K3.THEMES.garden, { radius: 128, y: -1 });
     for (let z = 8; z > -RUN_FAR; z -= 6) { addDeco(z + K3.rnd(-2, 2), -1); addDeco(z + K3.rnd(-2, 2), 1); if (Math.random() < .7) addDeco(z, Math.random() < .5 ? -1 : 1, true); }
     /* البطل */
     man = stickman(); world.add(man);
@@ -379,7 +379,7 @@ function runScene() {
       r.userData.high = high;
       if (high) {
         /* حلقة عالية: أمامها نابض أصفر يرمي البطل إليها */
-        const spring = springPad(); spring.position.set(r.position.x, 0, 14); row.g.add(spring);
+        const spring = springPad(); spring.position.set(r.position.x, 0, z + 14); world.add(spring);
         items.push({ kind: 'spring', g: spring, z: z + 14, x: r.position.x, done: false, parent: row });
       }
       row.g.add(r); row.rings.push(r);
@@ -587,9 +587,8 @@ function runScene() {
     if (man) {
       man.position.set(P.x, P.y, 0);
       man.rotation.z = -P.vx * .025;
-      man.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
-      man.rotation.y = Math.PI;
       pose(man.userData.J, S.t);
+      man.userData.J.hips.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
       man.visible = !(P.hitFlash > 0 && Math.floor(S.t * 20) % 2);
       shadow.position.set(P.x, .03, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
       const blur = Math.max(0, Math.min(.55, (v - 38) / 30)) * (P.y < .05 ? 1 : 0);
