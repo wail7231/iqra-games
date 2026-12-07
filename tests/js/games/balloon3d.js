@@ -28,33 +28,67 @@ function balloonScene() {
   S.wrap.appendChild(windArrow);
 
   /* ---------- الأرض: حقول ملوّنة، وطرق، وقرى، وأشجار ---------- */
+  /* بيت ريفي مفصّل: سقف جملوني بقرميد وأفاريز، مدخنة، نوافذ بإطارات ومصاريع، باب بعتبة، وأحيانًا طابق ثانٍ وسياج وحديقة */
   function house(th) {
-    const g = new THREE.Group(), w = K3.rnd(1.2, 1.8), d = K3.rnd(1.1, 1.5), h = K3.rnd(.9, 1.3);
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), K3.mat(['#FFF8EA', '#F2DDBA', '#E9E2D6'][Math.floor(Math.random() * 3)])); walls.position.y = h / 2; g.add(walls);
-    const roof = new THREE.Mesh(new THREE.CylinderGeometry(.01, w * .75, .8, 4, 1), K3.mat([th.wall, th.wall2, '#B5532A'][Math.floor(Math.random() * 3)], { flatShading: true })); roof.rotation.y = Math.PI / 4; roof.scale.z = d / w; roof.position.y = h + .4; g.add(roof);
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(.3, .5), K3.mat('#6B4A2E')); door.position.set(0, .25, d / 2 + .01); g.add(door);
-    for (const x of [-w / 3, w / 3]) { const win = new THREE.Mesh(new THREE.PlaneGeometry(.24, .22), K3.glow(th.dark ? '#FFE08A' : '#9CD5F2')); win.position.set(x, h * .62, d / 2 + .01); g.add(win); }
+    const g = new THREE.Group(), w = K3.rnd(1.8, 2.5), d = K3.rnd(1.5, 2), two = Math.random() < .35, h = two ? K3.rnd(1.9, 2.2) : K3.rnd(1.1, 1.4);
+    const wallC = ['#FFF8EA', '#F2DDBA', '#E9E2D6', '#F6E7C8', '#EAD9C2'][Math.floor(Math.random() * 5)];
+    const roofC = [th.wall, th.wall2, '#B5532A', '#8A3A2A', '#5E6B7A'][Math.floor(Math.random() * 5)];
+    const trim = K3.mat(K3.col(wallC).multiplyScalar(.72).getStyle()), wood = K3.mat('#6B4A2E');
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), K3.mat(wallC)); walls.position.y = h / 2; g.add(walls);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w + .06, .16, d + .06), K3.mat('#8C8378')); base.position.y = .08; g.add(base);
+    /* سقف جملوني: منشور ثلاثي بقرميد مخطط */
+    const rh = w * .42, rc = document.createElement('canvas'); rc.width = 64; rc.height = 64;
+    const rg = rc.getContext('2d'); rg.fillStyle = roofC; rg.fillRect(0, 0, 64, 64); rg.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < 64; y += 8) rg.fillRect(0, y, 64, 2);
+    const rt = K3.texture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(2, 2);
+    const shape = new THREE.Shape(); shape.moveTo(-w / 2 - .18, 0); shape.lineTo(0, rh); shape.lineTo(w / 2 + .18, 0); shape.lineTo(-w / 2 - .18, 0);
+    const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d + .3, bevelEnabled: false }), K3.mat('#FFFFFF', { map: rt, flatShading: true }));
+    roof.position.set(0, h, -d / 2 - .15); g.add(roof);
+    const gable = new THREE.Shape(); gable.moveTo(-w / 2, 0); gable.lineTo(0, rh - .1); gable.lineTo(w / 2, 0);
+    for (const z of [d / 2, -d / 2]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gable), K3.mat(wallC, { side: THREE.DoubleSide })); gm.position.set(0, h, z + (z > 0 ? .005 : -.005)); g.add(gm); }
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, d + .34), K3.mat(K3.col(roofC).multiplyScalar(.7).getStyle())); ridge.position.set(0, h + rh, 0); g.add(ridge);
+    /* مدخنة */
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(.26, .7, .26), K3.mat('#A0583A')); ch.position.set(w * .25, h + rh * .55 + .2, -d * .2); g.add(ch);
+    const chc = new THREE.Mesh(new THREE.BoxGeometry(.34, .08, .34), K3.mat('#6E3A26')); chc.position.set(w * .25, h + rh * .55 + .57, -d * .2); g.add(chc);
+    /* نوافذ بإطار ومصاريع على الواجهة والجانبين، والطابق الثاني إن وُجد */
+    const winM = K3.glow(th.dark ? '#FFE08A' : '#9CD5F2'), shutM = K3.mat([th.accent, '#3F6E4A', '#3D5A80'][Math.floor(Math.random() * 3)]);
+    const win = (x, y, z, ry) => {
+      const wg = new THREE.Group();
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(.38, .36, .04), trim); wg.add(fr);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(.3, .28), winM); gl.position.z = .025; wg.add(gl);
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(.03, .28, .02), trim); bx.position.z = .035; wg.add(bx);
+      const by = new THREE.Mesh(new THREE.BoxGeometry(.3, .03, .02), trim); by.position.z = .035; wg.add(by);
+      for (const sx of [-1, 1]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(.14, .36, .03), shutM); sh.position.set(sx * .27, 0, .02); wg.add(sh); }
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(.46, .05, .1), trim); sill.position.set(0, -.2, .04); wg.add(sill);
+      wg.position.set(x, y, z); wg.rotation.y = ry; g.add(wg);
+    };
+    const floors = two ? [h * .3, h * .74] : [h * .55];
+    floors.forEach((y, fi) => {
+      for (const x of [-w * .3, w * .3]) win(x, y, d / 2 + .01, 0);
+      win(0, y, -d / 2 - .01, Math.PI);
+      for (const sx of [-1, 1]) win(0, y, 0, 0), g.children[g.children.length - 1].position.set(sx * (w / 2 + .01), y, 0), g.children[g.children.length - 1].rotation.y = sx * Math.PI / 2;
+    });
+    /* باب بعتبة ومظلة صغيرة */
+    const door = new THREE.Mesh(new THREE.BoxGeometry(.36, .62, .04), wood); door.position.set(0, .39, d / 2 + .02); g.add(door);
+    const step = new THREE.Mesh(new THREE.BoxGeometry(.6, .08, .25), K3.mat('#9A9186')); step.position.set(0, .04, d / 2 + .13); g.add(step);
+    const awn = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .3), K3.mat(roofC)); awn.position.set(0, .8, d / 2 + .15); awn.rotation.x = .25; g.add(awn);
+    /* سياج خشبي وحديقة صغيرة أمام بعض البيوت */
+    if (Math.random() < .6) {
+      const fz = d / 2 + .9, fw = w + .6;
+      for (let k = 0; k <= 8; k++) { const x = -fw / 2 + k * fw / 8; if (Math.abs(x) < .35) continue; const p = new THREE.Mesh(new THREE.BoxGeometry(.05, .3, .05), K3.mat('#FFFFFF')); p.position.set(x, .15, fz); g.add(p); }
+      for (const y of [.12, .24]) for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(fw / 2 - .35, .03, .03), K3.mat('#FFFFFF')); r.position.set(sx * (fw / 4 + .175), y, fz); g.add(r); }
+      for (let k = 0; k < 5; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.11, 6, 5), K3.mat([th.accent, '#E85D75', '#F2C14E'][k % 3])); b.position.set(K3.rnd(-w / 2, w / 2), .1, d / 2 + K3.rnd(.4, .75)); if (Math.abs(b.position.x) > .3) g.add(b); }
+    }
     return g;
   }
   S.onTheme = th => {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), K3.mat(th.ground, { map: K3.groundTexture(th, 34) }));
     ground.rotation.x = -Math.PI / 2; ground.position.z = -14; S.env.add(ground);
-    /* رقع حقول بألوان قريبة من القالب، بخطوط حراثة */
-    const fieldCols = [th.ground2, th.path, K3.col(th.ground).lerp(K3.col('#FFFFFF'), .22).getStyle(), K3.col(th.ground2).lerp(K3.col('#000000'), .08).getStyle()];
-    for (let i = 0; i < 30; i++) {
-      const w = K3.rnd(6, 13), d = K3.rnd(6, 13);
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, d), K3.mat(fieldCols[i % fieldCols.length]));
-      f.rotation.x = -Math.PI / 2; f.rotation.z = (Math.floor(Math.random() * 4)) * Math.PI / 2 + K3.rnd(-.05, .05);
-      f.position.set(K3.rnd(-60, 60), .02 + i * .001, K3.rnd(-70, 30));
-      S.env.add(f);
-    }
-    for (const [x, z, w, d] of [[0, -20, 3, 130], [-20, 0, 130, 2.6], [22, -35, 2.6, 90]]) { const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), K3.mat(th.path)); road.rotation.x = -Math.PI / 2; road.position.set(x, .05, z); S.env.add(road); }
     /* قرى صغيرة بعيدة عن المنصات */
     for (let v = 0, made = 0; v < 40 && made < 6; v++) {
       const cx = K3.rnd(-55, 55), cz = K3.rnd(-65, 25);
       if (nearSpot(cx, cz, 11)) continue;
       made++;
-      for (let k = 0; k < 5; k++) { const h = house(th); h.position.set(cx + K3.rnd(-5, 5), 0, cz + K3.rnd(-5, 5)); h.rotation.y = Math.floor(Math.random() * 4) * Math.PI / 2; S.env.add(h); }
+      for (let k = 0; k < 5; k++) { const h = house(th), a = k / 5 * Math.PI * 2 + K3.rnd(-.3, .3), r = k ? K3.rnd(4, 6.5) : 0; h.position.set(cx + Math.cos(a) * r, 0, cz + Math.sin(a) * r); h.rotation.y = Math.atan2(cx - h.position.x, cz - h.position.z) + (k ? 0 : Math.random() * 6); S.env.add(h); }
     }
     for (let i = 0; i < 70; i++) {
       const x = K3.rnd(-70, 70), z = K3.rnd(-80, 35);
