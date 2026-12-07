@@ -2049,3 +2049,77 @@ a { color: inherit; text-decoration: none; }
 .tile-share { flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-50); color: var(--accent); border: 1px solid var(--brand-100); cursor: pointer; transition: background .15s, color .15s; }
 .tile-share:hover { background: var(--brand); color: #fff; }
 .tile-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* ================= الرئيسية: أربعة أزرار كبيرة تملأ الشاشة (٢×٢) ================= */
+.mode-grid.home4 {
+  grid-template-columns: 1fr 1fr; gap: 18px;
+  min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px);
+  grid-auto-rows: 1fr;
+}
+.home4 .mode-card {
+  align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 28px 18px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--mc) 14%, transparent), transparent 70%),
+    var(--card);
+  border-color: color-mix(in srgb, var(--mc) 22%, var(--border));
+}
+.home4 .mode-card::before { background: linear-gradient(90deg, var(--mc), var(--gold)); }
+.home4 .mode-card:hover { border-color: var(--mc); }
+.home4 .mode-card:nth-child(1) { --mc: #AB3920; }
+.home4 .mode-card:nth-child(2) { --mc: #C77D16; }
+.home4 .mode-card:nth-child(3) { --mc: #2E7D9A; }
+.home4 .mode-card:nth-child(4) { --mc: #7A4FB0; }
+.home4 .mode-icon {
+  width: clamp(76px, 12vw, 120px); height: clamp(76px, 12vw, 120px); border-radius: 30%;
+  color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, var(--card)); border-color: color-mix(in srgb, var(--mc) 30%, transparent);
+}
+.home4 .mode-icon svg { width: 52%; height: 52%; stroke-width: 1.6; }
+.home4 .mode-card h3 { font-size: clamp(21px, 3.4vw, 34px); }
+.home4 .mode-go { color: var(--mc); font-size: clamp(12.5px, 1.6vw, 15px); }
+@media (max-width: 520px) {
+  .mode-grid.home4 { gap: 12px; }
+  .home4 .mode-card { padding: 18px 10px; }
+}
+
+/* ================= نافذة اختيار المجلد ================= */
+.fp-overlay {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px;
+  background: rgba(30, 20, 12, .45); backdrop-filter: blur(3px); animation: fpIn .18s ease;
+}
+@keyframes fpIn { from { opacity: 0; } }
+.fp-box {
+  width: min(760px, 100%); max-height: min(640px, 92vh); display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-lg);
+  padding: 18px 18px 20px; animation: fpUp .22s ease;
+}
+@keyframes fpUp { from { transform: translateY(14px) scale(.98); opacity: 0; } }
+.fp-head { display: flex; align-items: center; gap: 10px; }
+.fp-head h3 { flex: 1; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 21px; }
+.fp-x { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--muted); background: var(--bg); border: 1px solid var(--border); }
+.fp-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.fp-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 2px 12px; font-size: 13.5px; color: var(--muted); }
+.fp-crumbs button { font-weight: 700; color: var(--accent); padding: 2px 4px; border-radius: 7px; }
+.fp-crumbs button:disabled { color: var(--text); cursor: default; }
+.fp-grid { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px; }
+.fp-tile {
+  --fc: #C77D16;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 136px; padding: 14px 10px; border-radius: 18px; text-align: center;
+  background: color-mix(in srgb, var(--fc) 10%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--fc) 30%, var(--border));
+  transition: transform .14s ease, box-shadow .2s ease, border-color .15s ease;
+}
+.fp-tile:hover:not(:disabled):not(.editing) { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--fc); }
+.fp-tile .fc-icon svg { width: 62px; height: 51px; }
+.fp-tile strong { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.4; word-break: break-word; }
+.fp-tile small { font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--fc) 75%, var(--text)); }
+.fp-tile.cur { opacity: .45; cursor: default; }
+.fp-tile:disabled { opacity: .45; cursor: default; }
+.fp-here, .fp-new { border-style: dashed; color: var(--fc); font-weight: 700; font-size: 15px; }
+.fp-here { background: color-mix(in srgb, var(--fc) 16%, var(--card)); }
+.fp-here > svg, .fp-new > svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fp-new.editing { border-style: solid; border-color: var(--fc); color: var(--text); cursor: default; gap: 8px; }
+.fp-new.editing .fc-icon svg { width: 48px; height: 40px; }
+.fp-new.editing .inp { width: 100%; text-align: center; padding: 7px 8px; font-weight: 700; }
+.fp-new.editing .swatch { width: 20px; height: 20px; display: inline-block; cursor: pointer; }
+.fp-new.editing .fe-ok { cursor: pointer; font-style: normal; }
