@@ -91,7 +91,7 @@ function runScene() {
     const root = new THREE.Group(), hips = new THREE.Group(), spine = new THREE.Group();
     hips.position.y = 1.0; root.add(hips); hips.add(spine);
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(.075, .065, .62, 10), mt); torso.position.y = .31; spine.add(torso);
-    spine.add(Object.assign(ball(.085), { position: new THREE.Vector3(0, 0, 0) }));
+    spine.add(ball(.085));
     const neck = new THREE.Group(); neck.position.y = .62; spine.add(neck);
     const nk = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .12, 8), mt); nk.position.y = .06; neck.add(nk);
     const head = ball(.17); head.position.y = .26; head.scale.set(1, 1.08, 1); neck.add(head);
@@ -170,7 +170,7 @@ function runScene() {
     tr.scale.set(s, h, s); tr.position.y = h / 2; g.add(tr);
     const n = 3 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) {
-      const c = new THREE.Mesh(G('blob', () => new THREE.IcosahedronGeometry(1, 1)), M(b.trees[Math.floor(Math.random() * b.trees.length)], { flatShading: true }));
+      const c = new THREE.Mesh(G('blob', () => new THREE.IcosahedronGeometry(1, 1)), M(b.trees[Math.floor(Math.random() * b.trees.length)]));
       const r = K3.rnd(.7, 1.15) * s;
       c.scale.set(r, r * .9, r);
       c.position.set(K3.rnd(-.6, .6) * s, h + K3.rnd(-.1, .8) * s, K3.rnd(-.6, .6) * s);
@@ -188,9 +188,9 @@ function runScene() {
     tr.scale.set(s, .8 * s, s); tr.position.y = .4 * s; g.add(tr);
     for (let i = 0; i < 4; i++) {
       const r = (1.3 - i * .25) * s, y = (.8 + i * .75) * s;
-      const c = new THREE.Mesh(G('cone', () => new THREE.ConeGeometry(1, 1.2, 8)), M(b.trees[i % b.trees.length], { flatShading: true }));
+      const c = new THREE.Mesh(G('cone', () => new THREE.ConeGeometry(1, 1.2, 8)), M(b.trees[i % b.trees.length]));
       c.scale.set(r, s, r); c.position.y = y; g.add(c);
-      const snow = new THREE.Mesh(G('cone', () => new THREE.ConeGeometry(1, 1.2, 8)), M('#FFFFFF', { flatShading: true }));
+      const snow = new THREE.Mesh(G('cone', () => new THREE.ConeGeometry(1, 1.2, 8)), M('#FFFFFF'));
       snow.scale.set(r * .6, s * .45, r * .6); snow.position.y = y + .38 * s; g.add(snow);
     }
     return g;
@@ -202,7 +202,7 @@ function runScene() {
       const x = K3.rnd(-1.4, 1.4), z = K3.rnd(-1.4, 1.4);
       const st = new THREE.Mesh(G('stem', () => new THREE.CylinderGeometry(.02, .02, .4, 4)), M('#3F8A3A'));
       st.position.set(x, .2, z); g.add(st);
-      const f = new THREE.Mesh(G('flw', () => new THREE.IcosahedronGeometry(.11, 0)), M(b.flowers[i % b.flowers.length], { flatShading: true }));
+      const f = new THREE.Mesh(G('flw', () => new THREE.IcosahedronGeometry(.11, 0)), M(b.flowers[i % b.flowers.length]));
       f.position.set(x, .42, z); g.add(f);
     }
     for (let i = 0; i < 6; i++) {
@@ -214,7 +214,7 @@ function runScene() {
   function rockPile(b) {
     const g = new THREE.Group();
     for (let i = 0; i < 3; i++) {
-      const r = new THREE.Mesh(G('rock', () => new THREE.DodecahedronGeometry(1, 0)), M(b.id === 'winter' ? '#B8C6D6' : '#9C9488', { flatShading: true }));
+      const r = new THREE.Mesh(G('rock', () => new THREE.DodecahedronGeometry(1, 0)), M(b.id === 'winter' ? '#B8C6D6' : '#9C9488'));
       const s = K3.rnd(.4, 1.1); r.scale.set(s, s * .7, s); r.position.set(K3.rnd(-1, 1), s * .3, K3.rnd(-1, 1)); g.add(r);
     }
     return g;
@@ -417,7 +417,7 @@ function runScene() {
   }
   function logBar() {
     const g = new THREE.Group();
-    const t = new THREE.Mesh(G('log', () => new THREE.CylinderGeometry(.32, .36, 4.4, 12)), M('#8A5A30', { flatShading: true }));
+    const t = new THREE.Mesh(G('log', () => new THREE.CylinderGeometry(.32, .36, 4.4, 12)), M('#8A5A30'));
     t.rotation.z = Math.PI / 2; t.position.y = .34; g.add(t);
     for (const ex of [-2.2, 2.2]) { const e = new THREE.Mesh(G('logend', () => new THREE.CircleGeometry(.33, 12)), M('#D9B98A')); e.position.set(ex, .34, 0); e.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(e); }
     const moss = new THREE.Mesh(G('moss', () => new THREE.BoxGeometry(2.6, .08, .4)), M('#5FA052')); moss.position.y = .68; g.add(moss);
