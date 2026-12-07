@@ -491,7 +491,7 @@ function runScene() {
   function place(g, x, z, lift) {
     g.position.set(x, gy(x, z) + lift, z);
     g.rotation.x = Math.atan2(gy(x, z - 1) - gy(x, z + 1), 2);
-    g.rotation.z = Math.atan2(gy(x + 1, z) - gy(x - 1, z), 2) * -1;
+    g.rotation.z = Math.atan2(gy(x + 1, z) - gy(x - 1, z), 2);
     world.add(g);
   }
   /* ثلاث حلقات أمام البطل دائمًا، على مسافات متفاوتة */
@@ -560,8 +560,8 @@ function runScene() {
     return g;
   }
   function spawnRobot(z) {
-    const g = robotMesh(), x = K3.rnd(-RUN_W + 1.5, RUN_W - 1.5);
-    g.position.set(x, 0, z);
+    const g = robotMesh(), x = K3.rnd(-RUN_W, RUN_W);
+    g.position.set(x, gy(x, z), z);
     world.add(g);
     items.push({ kind: 'robot', g, z, x, hp: 1, cd: K3.rnd(.6, 1.4), t: Math.random() * 6, dead: false });
   }
