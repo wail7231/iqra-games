@@ -528,8 +528,8 @@ function runScene() {
       const H = 1.2; pole(-X, hL, H, '#E9DFC9'); pole(X, hR, H, '#E9DFC9');
       const arch = new THREE.Mesh(G('garch', () => new THREE.TorusGeometry(X, .32, 8, 60, Math.PI)), M(b.trees[0])); arch.scale.y = .5; arch.position.y = H; g.add(arch);
       const fl = b.flowers || ['#FFFFFF'];
-      for (let i = 0; i <= 44; i++) {
-        const a = i / 44 * Math.PI, r = K3.rnd(.2, .42);
+      for (let i = 0; i <= 30; i++) {
+        const a = i / 30 * Math.PI, r = K3.rnd(.24, .46);
         const ball = new THREE.Mesh(G('gfl', () => new THREE.IcosahedronGeometry(1, 1)), M(i % 3 ? fl[i % fl.length] : b.trees[i % b.trees.length]));
         ball.scale.setScalar(r * 1.4); ball.position.set(Math.cos(a) * X + K3.rnd(-.25, .25), H + Math.sin(a) * X * .5 + K3.rnd(-.25, .25), K3.rnd(-.3, .3)); g.add(ball);
       }
@@ -653,7 +653,7 @@ function runScene() {
       addDeco(z + K3.rnd(-2, 2), -1, 'edge'); addDeco(z + K3.rnd(-2, 2), 1, 'edge');
       if (Math.random() < .6) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
       addDeco(z + K3.rnd(-2, 2), 0, 'mid'); if (Math.random() < .5) addDeco(z + K3.rnd(-2, 2), 0, 'mid');
-      if (Math.random() < .5) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'edge');
+      if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'edge');
       if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
     }
     for (let z = -40; z > -RUN_FAR; z -= 62) addDeco(z, 0, 'gate');
