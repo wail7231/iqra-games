@@ -342,10 +342,10 @@ function jetScene() {
 
 
   /* ما يمر بين المركبة والكاميرا يُخفى، حتى لا تظهر شجرة أو بناء أو بوابة في وجه اللاعب */
-  function camBlock(o, z) {
+  function camBlock(o, z, near = 9) {
     /* مخروط قريب أمام الكاميرا: كل ما يدخله وهو على بعد خطوات منها يُخفى قبل أن يملأ الشاشة */
     const c = camera.position, ahead = c.z - z;
-    if (ahead > 9) return false;
+    if (ahead > near) return false;
     if (!o.userData.bb) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); b.min.sub(o.position); b.max.sub(o.position); o.userData.bb = b; }
     if (ahead < .5) return true;
     const b = o.userData.bb, p = o.position;
