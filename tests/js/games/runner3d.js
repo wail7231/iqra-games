@@ -572,7 +572,7 @@ function runScene() {
     P.fireCd = .2;
     const m = sprite('#7DF9FF', .9, 1, true);
     const core = sprite('#FFFFFF', .4, 1, true); m.add(core);
-    m.position.set(P.x + .25, P.y + 1.45, -.5);
+    m.position.set(P.x + .25, manY + 1.45, -.5);
     world.add(m);
     shots.push({ m, vx: 0, vy: 0, life: 1.4 });
     FX.play('shoot');
@@ -631,10 +631,10 @@ function runScene() {
   function passRow(row) {
     row.done = true;
     if (row.q !== S.q || S.answered || Play.roundDone) return;
-    const cy = P.y + 1.2;
-    const r = row.rings.find(g => Math.abs(g.position.x - P.x) < 1.55 && Math.abs(g.position.y - cy) < 1.7);
+    const cy = manY + 1.1;
+    const r = row.rings.find(g => Math.abs(g.position.x - P.x) < RING_R - .1 && Math.abs(row.g.position.y + g.position.y - cy) < RING_R + .1);
     if (!r) return;
-    const a = r.userData.a, wp = new THREE.Vector3(r.position.x, r.position.y + 2.4, 0);
+    const a = r.userData.a, wp = new THREE.Vector3(r.position.x, r.position.y + RING_R + 1.7, 0);
     row.g.localToWorld(wp);
     if (a.ok) {
       K3.tint(r, '#4CAF50', .6);
@@ -662,10 +662,12 @@ function runScene() {
     S.need = needAll(q) ? answersOf(q).length : 1;
     if (!world) return;
     items.filter(it => it.kind === 'row' && !it.done).forEach(it => { world.remove(it.g); it.dead = true; });
-    spawnRow(-110);
+    items.filter(it => it.kind === 'spring' && it.parent && it.parent.dead).forEach(it => { world.remove(it.g); it.dead = true; });
+    S.lastRingX = P.x;
+    fillRows();
   };
 
-  let shake = 0, ghostT = 0;
+  let shake = 0, ghostT = 0, manY = 0, camY = 3;
   const tmpV = new THREE.Vector3();
   S.onFrame = dt => {
     if (!world) return;
@@ -684,8 +686,11 @@ function runScene() {
     const v = P.v;
     P.dist += v * dt;
     /* يمين ويسار */
-    P.vx += (inp.x * (9 + v * .12) - P.vx) * Math.min(1, dt * 7);
-    P.x = Math.max(-RUN_W + .5, Math.min(RUN_W - .5, P.x + P.vx * dt));
+    P.vx += (inp.x * (11 + v * .16) - P.vx) * Math.min(1, dt * 7);
+    P.x = Math.max(-RUN_FREE, Math.min(RUN_FREE, P.x + P.vx * dt));
+    /* صعود التلال يبطئ قليلًا، والنزول يسرّع */
+    const slope = (runH(P.x, P.dist + 1.5) - runH(P.x, P.dist - 1.5)) / 3;
+    if (P.y < .05 && P.boost <= 0) P.v = Math.max(0, P.v - slope * 14 * dt);
     /* القفز والطيران الانسيابي */
     const holdJump = S.keys.Space || btnJump;
     if (P.y > 0 || P.vy > 0) {
@@ -702,14 +707,17 @@ function runScene() {
     /* البطل */
     P.phase += dt * Math.min(24, 3 + v * .42);
     if (man) {
-      man.position.set(P.x, P.y, 0);
+      const g0 = runH(P.x, P.dist);
+      manY = g0 + P.y;
+      man.position.set(P.x, manY, 0);
       man.rotation.z = -P.vx * .025;
+      man.rotation.x += (-slope * .5 * (P.y < .05 ? 1 : 0) - man.rotation.x) * Math.min(1, dt * 6);
       pose(man.userData.J, S.t);
       man.userData.J.hips.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
       man.visible = !(P.hitFlash > 0 && Math.floor(S.t * 20) % 2);
-      shadow.position.set(P.x, .03, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
+      shadow.position.set(P.x, g0 + .06, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
       const blur = Math.max(0, Math.min(.55, (v - 38) / 30)) * (P.y < .05 ? 1 : 0);
-      legsBlur.material.opacity = blur; legsBlur.position.set(P.x, .52, 0); legsBlur.rotation.x += dt * 30;
+      legsBlur.material.opacity = blur; legsBlur.position.set(P.x, manY + .52, 0); legsBlur.rotation.x += dt * 30;
       /* صور متلاشية عند السرعة العالية أو الدفعة */
       ghostT -= dt;
       if ((v > 44 || P.boost > 0) && ghostT <= 0) {
@@ -723,26 +731,27 @@ function runScene() {
       if (v > 4 && P.y < .05 && Math.random() < v / 60) puff(P.x + K3.rnd(-.2, .2), .1, .3, B().ground2, .5 + v / 80);
     }
     /* الأرض والممر */
-    groundTex.offset.y += v * dt / (260 / 40);
-    pathTex.offset.y += v * dt / (260 / 30);
+    groundTex.offset.y += v * dt / (300 / 34);
+    shapeGround();
     /* الزينة: ما يتجاوز البطل يُعاد بناؤه بعيدًا بطبيعة اللحظة */
     for (let i = decos.length - 1; i >= 0; i--) {
       const d = decos[i];
       d.z += v * dt; d.g.position.z = d.z;
-      if (d.z > 14) { world.remove(d.g); decos.splice(i, 1); addDeco(d.z - RUN_FAR - 14, d.side, d.near); }
+      if (d.z > 14) { world.remove(d.g); decos.splice(i, 1); addDeco(d.z - RUN_FAR - 14, d.side, d.zone); }
     }
     /* ما يتطاير */
     if (petals) {
       const pos = petals.geometry.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         let z = pos.getZ(i) + (v * .9 + 2) * dt, y = pos.getY(i) - dt * (B().id === 'winter' ? 1.4 : .6);
-        if (z > 8 || y < 0) { z = K3.rnd(-90, -20); y = K3.rnd(2, 12); pos.setX(i, K3.rnd(-25, 25)); }
+        if (z > 8 || y < -2) { z = K3.rnd(-90, -20); y = K3.rnd(2, 12); pos.setX(i, K3.rnd(-30, 30)); }
         pos.setXYZ(i, pos.getX(i) + Math.sin(S.t + i) * dt * .5, y, z);
       }
       pos.needsUpdate = true;
     }
     /* خطوط السرعة */
     const lineK = Math.max(0, Math.min(1, (v - 22) / 30)) + (P.boost > 0 ? .4 : 0);
+    lineG.position.y += (manY - lineG.position.y) * Math.min(1, dt * 4);
     lines.forEach(l => { l.position.z += v * 2.2 * dt + 1 * dt; l.material.opacity = lineK * .5; if (l.position.z > 8) resetLine(l); });
     /* العناصر */
     let farthest = 0;
@@ -765,16 +774,16 @@ function runScene() {
         u.body.rotation.y = Math.atan2(P.x - it.x, -it.z) * .6;
         u.tip.material.color.set(Math.floor(it.t * 3) % 2 ? '#FFD54F' : '#FF7043');
         u.flame.scale.setScalar(.9 + Math.random() * .4);
-        it.x += Math.sin(it.t * 1.3) * dt * 1.2; it.g.position.x = it.x;
+        it.x += Math.sin(it.t * 1.3) * dt * 1.2; it.g.position.x = it.x; it.g.position.y = gy(it.x, it.z);
         /* يطلق على البطل حين يقترب (طلقات بطيئة يسهل تفاديها) */
         if (live && it.z > -55 && it.z < -10) {
           it.cd -= dt;
           if (it.cd <= 0) {
             it.cd = K3.rnd(1.3, 2);
             const o = sprite('#FF5A4E', .8, 1, true); o.add(sprite('#FFFFFF', .35, 1, true));
-            o.position.set(it.x, u.body.position.y + 1.35, it.z);
+            o.position.set(it.x, it.g.position.y + u.body.position.y + 1.35, it.z);
             world.add(o);
-            tmpV.set(P.x - it.x, P.y + 1.2 - o.position.y, -it.z).normalize().multiplyScalar(14);
+            tmpV.set(P.x - it.x, manY + 1.2 - o.position.y, -it.z).normalize().multiplyScalar(14);
             orbs.push({ m: o, v: tmpV.clone(), life: 4 });
             FX.play('pop');
           }
@@ -794,14 +803,14 @@ function runScene() {
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i]; s.life -= dt;
       const target = items.filter(it => it.kind === 'robot' && !it.dead && it.z < s.m.position.z && it.z > s.m.position.z - 60).sort((a, b) => b.z - a.z)[0];
-      if (target) { s.vx += (Math.sign(target.x - s.m.position.x) * 14 - s.vx) * dt * 4; s.vy += ((target.g.userData.body.position.y + 1.4 - s.m.position.y) * 4 - s.vy) * dt * 4; }
+      if (target) { s.vx += (Math.sign(target.x - s.m.position.x) * 14 - s.vx) * dt * 4; s.vy += ((target.g.position.y + target.g.userData.body.position.y + 1.4 - s.m.position.y) * 4 - s.vy) * dt * 4; }
       s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt;
       s.m.position.z += (-80 + v) * dt;
       s.m.material.opacity = Math.min(1, s.life * 3);
       let hit = false;
       items.forEach(it => {
         if (hit || it.kind !== 'robot' || it.dead) return;
-        const by = it.g.userData.body.position.y + 1.4;
+        const by = it.g.position.y + it.g.userData.body.position.y + 1.4;
         if (Math.abs(it.x - s.m.position.x) < 1.1 && Math.abs(by - s.m.position.y) < 1.4 && Math.abs(it.z - s.m.position.z) < 1.4) {
           hit = true; it.dead = true; world.remove(it.g);
           explode(new THREE.Vector3(it.x, by, it.z));
@@ -814,7 +823,7 @@ function runScene() {
       const o = orbs[i]; o.life -= dt;
       o.m.position.addScaledVector(o.v, dt); o.m.position.z += v * dt;
       o.m.scale.setScalar(.8 + Math.sin(S.t * 20) * .1);
-      if (o.m.position.distanceTo(tmpV.set(P.x, P.y + 1.2, 0)) < .75) { hurt(); o.life = 0; }
+      if (o.m.position.distanceTo(tmpV.set(P.x, manY + 1.2, 0)) < .75) { hurt(); o.life = 0; }
       if (o.life <= 0 || o.m.position.z > 10) { world.remove(o.m); orbs.splice(i, 1); }
     }
     /* المؤثرات */
@@ -823,27 +832,31 @@ function runScene() {
       const k = Math.max(0, p.life / (p.max || 1));
       p.m.position.z += v * dt;
       switch (p.kind) {
-        case 'flash': p.m.scale.setScalar(2 + (1 - k) * 7); p.m.material.opacity = k * .9; break;
+        case 'flash': p.m.scale.setScalar(2 + (1 - k * k) * 6); p.m.material.opacity = k * k * .8; break;
         case 'core': p.m.scale.setScalar(1 + (1 - k) * 3); p.m.material.opacity = k; break;
-        case 'shock': p.m.scale.setScalar(1 + (1 - k) * 6); p.m.material.opacity = k * .7; break;
-        case 'deb': p.v.y -= 22 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += p.r.x * dt; p.m.rotation.y += p.r.y * dt; if (p.m.position.y < .1) { p.m.position.y = .1; p.v.y *= -.35; p.v.x *= .7; } break;
-        case 'smoke': p.m.position.addScaledVector(p.v, dt); p.m.scale.setScalar(1.2 + (1 - k) * 3.2); p.m.material.opacity = k * .5; break;
+        case 'shock': p.m.scale.setScalar(1 + (1 - k * k) * 5); p.m.material.opacity = k * .55; break;
+        case 'star': p.v.multiplyScalar(1 - dt * 1.6); p.v.y -= 2.2 * dt; p.m.position.addScaledVector(p.v, dt); p.m.material.opacity = Math.min(1, k * 2) * (.65 + .35 * Math.sin(S.t * 14 + p.ph)); break;
+        case 'deb': p.v.y -= 22 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += p.r.x * dt; p.m.rotation.y += p.r.y * dt; if (p.m.position.y < p.floor) { p.m.position.y = p.floor; p.v.y *= -.4; p.v.x *= .6; p.v.z *= .6; } if (k < .3) p.m.scale.multiplyScalar(1 - dt * 3); break;
+        case 'smoke': p.m.position.addScaledVector(p.v, dt); p.m.scale.setScalar(1.2 + (1 - k) * 3.6); p.m.material.opacity = k * k * .45; break;
         case 'spark': p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.material.opacity = k; break;
         case 'dust': p.m.position.addScaledVector(p.v, dt); p.m.scale.setScalar(.5 + (1 - k) * 1.4); p.m.material.opacity = k * .45; break;
       }
       if (p.life <= 0) { world.remove(p.m); parts.splice(i, 1); }
     }
     for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.dead || it.z > 16) { if (!it.dead || it.kind === 'row') world.remove(it.g); items.splice(i, 1); } }
-    if (live && S.q && !S.answered && !Play.roundDone && items.filter(it => it.kind === 'row' && !it.done && !it.dead && it.q === S.q).length < 2) spawnRow(Math.min(-110, farthest - 75));
+    if (live) fillRows();
     /* الكاميرا: تتبع البطل، تتسع زاويتها مع السرعة، وترتجف قليلًا عند السرعة القصوى والانفجارات */
     shake = Math.max(0, shake - dt * 1.5);
     const sp = Math.max(0, (v - 40) / 40) * .06 + shake * .25;
     camera.fov += ((62 + Math.min(26, v * .4) + (P.boost > 0 ? 6 : 0)) - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
-    camera.position.x += (P.x * .75 - camera.position.x) * Math.min(1, dt * 5) + K3.rnd(-sp, sp);
-    camera.position.y += (2.7 + P.y * .55 - camera.position.y) * Math.min(1, dt * 4) + K3.rnd(-sp, sp);
+    camera.position.x += (P.x * .8 - camera.position.x) * Math.min(1, dt * 5) + K3.rnd(-sp, sp);
     camera.position.z = 5.6 - Math.min(1.2, v * .02);
-    camera.lookAt(camera.position.x * .8, 1.4 + P.y * .4, -12);
+    const gBase = Math.max(runH(P.x, P.dist), runH(camera.position.x, P.dist - camera.position.z) + .4);
+    camY += (gBase + 2.8 + P.y * .55 - camY) * Math.min(1, dt * 4);
+    camera.position.y = camY + K3.rnd(-sp, sp);
+    const ahead = runH(P.x, P.dist + 22);
+    camera.lookAt(camera.position.x * .85, (manY - P.y * .6) * .55 + ahead * .45 + 1.5, -14);
     sky.position.set(camera.position.x, 0, camera.position.z);
     /* العدّاد */
     speedFill.style.width = Math.min(100, v / RUN_BOOST * 100) + '%';
