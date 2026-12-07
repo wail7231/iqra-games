@@ -44,6 +44,8 @@ function bindTheme() {
     store.set('iqra_theme', dark ? 'dark' : 'light');
   }));
 }
+/* يتبع الوضع الليلي إن تغيّر من صفحة أخرى مفتوحة */
+window.addEventListener('storage', e => { if (e.key === 'iqra_theme' && e.newValue) document.documentElement.classList.toggle('dark', e.newValue === 'dark'); });
 
 /* رقم السورة/الجزء من الرابط ‎?n= */
 function queryNum(max) {
