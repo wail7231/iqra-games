@@ -442,7 +442,7 @@ function jetScene() {
       it.g.position.z = z; it.t += dt;
       far = Math.max(far, it.D);
       if (it.kind === 'row') {
-        it.rings.forEach(r => { r.userData.spin.rotation.z += dt * .6; if (r.userData.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 5; } if (r.userData.win) r.scale.multiplyScalar(1 + dt * 1.5); });
+        it.rings.forEach(r => { r.userData.spin.rotation.z += dt * .6; if (r.userData.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 5; } if (r.userData.win) { if (r.scale.x < 1.5) r.scale.multiplyScalar(1 + dt * 1.2); else r.visible = false; } });
         if (!it.done && z >= 0) passRow(it);
         return;
       }

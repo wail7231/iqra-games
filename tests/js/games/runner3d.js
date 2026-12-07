@@ -639,7 +639,7 @@ function runScene() {
           const u = r.userData;
           u.tor.rotation.z += dt * 1.5; u.glow.material.opacity = .25 + Math.sin(S.t * 4) * .1;
           if (u.broken) { r.scale.multiplyScalar(1 - dt * 2.5); r.rotation.y += dt * 6; }
-          if (u.win) { r.position.y += dt * 4; r.scale.multiplyScalar(1 + dt); }
+          if (u.win) { r.position.y += dt * 3; if (r.scale.x < 1.5) r.scale.multiplyScalar(1 + dt * .8); else r.visible = false; }
         });
         if (!it.done && it.z >= 0) passRow(it);
       } else if (it.kind === 'robot') {
