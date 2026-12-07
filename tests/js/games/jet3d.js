@@ -343,10 +343,15 @@ function jetScene() {
 
   /* ما يمر بين المركبة والكاميرا يُخفى، حتى لا تظهر شجرة أو بناء أو بوابة في وجه اللاعب */
   function camBlock(o, z) {
-    if (z < -1 || z > camera.position.z + 2) return false;
+    /* مخروط قريب أمام الكاميرا: كل ما يدخله وهو على بعد خطوات منها يُخفى قبل أن يملأ الشاشة */
+    const c = camera.position, ahead = c.z - z;
+    if (ahead > 9) return false;
     if (!o.userData.bb) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); b.min.sub(o.position); b.max.sub(o.position); o.userData.bb = b; }
-    const b = o.userData.bb, c = camera.position, p = o.position, m = 3.5;
-    return c.x > p.x + b.min.x - m && c.x < p.x + b.max.x + m && c.y > p.y + b.min.y - m && c.y < p.y + b.max.y + m;
+    if (ahead < .5) return true;
+    const b = o.userData.bb, p = o.position;
+    const gx = Math.max(0, p.x + b.min.x - c.x, c.x - (p.x + b.max.x)), gy = Math.max(0, p.y + b.min.y - c.y, c.y - (p.y + b.max.y));
+    const reach = ahead * 1.45 + 4;
+    return gx < reach && gy < reach;
   }
   S.onTheme = th => {
     items.length = decos.length = parts.length = 0; lines = [];
