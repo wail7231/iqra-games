@@ -540,3 +540,98 @@ async function deleteGame(id) {
   try { await dir.removeEntry(id + '.js'); } catch (_) {}
   await rebuildIndex(dir);
 }
+
+/* ================= نافذة اختيار المجلد — بطاقات ملوّنة =================
+   pickFolder({ title, current, allowRoot, exclude }) ← معرّف المجلد، أو null لـ«كل الألعاب»، أو undefined عند الإلغاء.
+   فيها بطاقة «مجلد جديد» لإنشاء مجلد في الحال (يُحفظ في folders.js). */
+const FOLDER_COLORS = ['#C77D16', '#AB3920', '#C2457A', '#7A4FB0', '#4F6BBF', '#2E7D9A', '#3F8A3A', '#56452E'];
+const folderColor = f => FOLDER_COLORS.includes(f.color) ? f.color : FOLDER_COLORS[0];
+const BIG_FOLDER = '<svg viewBox="0 0 64 52"><path class="back" d="M4 8a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path class="front" d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
+
+async function pickFolder({ title = 'اختر المجلد', current, allowRoot = false, exclude = new Set(), folders } = {}) {
+  const F = folders || await loadFolders();
+  const byId = id => F.folders.find(f => f.id === id);
+  const kids = p => F.folders.filter(f => (f.parent || null) === p).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  let at = current && byId(current) ? (byId(current).parent || null) : null;   // المجلد المعروض الآن
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'fp-overlay';
+    ov.innerHTML = `<div class="fp-box" role="dialog" aria-modal="true">
+      <div class="fp-head"><h3></h3><button class="fp-x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <nav class="fp-crumbs"></nav><div class="fp-grid"></div></div>`;
+    ov.querySelector('h3').textContent = title;
+    const grid = ov.querySelector('.fp-grid'), crumbs = ov.querySelector('.fp-crumbs');
+    const close = v => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+    const onKey = e => { if (e.key === 'Escape' && !ov.querySelector('.fp-new input')) close(undefined); };
+    const tile = (cls, color, inner) => {
+      const b = document.createElement('button');
+      b.className = 'fp-tile ' + cls;
+      b.style.setProperty('--fc', color);
+      b.innerHTML = inner;
+      grid.appendChild(b);
+      return b;
+    };
+    function paint() {
+      grid.innerHTML = '';
+      crumbs.innerHTML = '';
+      const path = [];
+      for (let f = byId(at); f; f = byId(f.parent)) path.unshift(f);
+      [{ name: 'كل الألعاب', id: null }, ...path].forEach((p, i, arr) => {
+        if (i) crumbs.insertAdjacentHTML('beforeend', '<span>›</span>');
+        const a = document.createElement('button');
+        a.textContent = p.name;
+        a.disabled = i === arr.length - 1;
+        a.addEventListener('click', () => { at = p.id; paint(); });
+        crumbs.appendChild(a);
+      });
+      /* الحفظ هنا: داخل المجلد المفتوح، أو في «كل الألعاب» إن سُمح */
+      if (at || allowRoot) {
+        const here = byId(at);
+        const b = tile('fp-here', here ? folderColor(here) : '#8A7B66',
+          `<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span></span>`);
+        b.querySelector('span').textContent = here ? `هنا: ${here.name}` : 'كل الألعاب';
+        b.disabled = (at || null) === (current === undefined ? '\u0000' : current);
+        b.addEventListener('click', () => close(at || null));
+      }
+      for (const f of kids(at)) {
+        if (exclude.has(f.id)) continue;
+        const n = kids(f.id).filter(x => !exclude.has(x.id)).length;
+        const b = tile('', folderColor(f), `<span class="fc-icon">${BIG_FOLDER}</span><strong></strong>${n ? `<small>${n} ›</small>` : ''}`);
+        b.querySelector('strong').textContent = f.name;
+        if (f.id === current) b.classList.add('cur');
+        /* المجلد الذي فيه مجلدات فرعية يُفتح، وإلا يُختار مباشرة */
+        b.addEventListener('click', () => { if (n) { at = f.id; paint(); } else if (f.id !== current) close(f.id); });
+      }
+      const nb = tile('fp-new', '#8A7B66', `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>مجلد جديد</span>`);
+      nb.addEventListener('click', () => newFolderTile(nb), { once: true });
+    }
+    function newFolderTile(nb) {
+      let color = FOLDER_COLORS[(F.folders.length) % FOLDER_COLORS.length];
+      nb.style.setProperty('--fc', color);
+      nb.classList.add('editing');
+      nb.innerHTML = `<span class="fc-icon">${BIG_FOLDER}</span><input class="inp" maxlength="60" placeholder="اسم المجلد">
+        <span class="swatches">${FOLDER_COLORS.map(c => `<i class="swatch${c === color ? ' on' : ''}" data-color="${c}" style="--sw:${c}"></i>`).join('')}</span>
+        <span class="fe-actions"><i class="fe-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>حفظ</i></span>`;
+      const inp = nb.querySelector('input');
+      nb.addEventListener('click', async e => {
+        const s = e.target.closest('.swatch');
+        if (s) { color = s.dataset.color; nb.style.setProperty('--fc', color); nb.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === s)); inp.focus(); }
+        if (e.target.closest('.fe-ok')) await create();
+      });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); create(); } if (e.key === 'Escape') paint(); });
+      async function create() {
+        const name = inp.value.trim();
+        if (!name) { inp.classList.add('invalid'); inp.focus(); return; }
+        const f = { id: newFolderId(), name, color, parent: at };
+        F.folders.push(f);
+        try { await saveFolders(F); } catch (err) { F.folders.pop(); if (!err || err.name !== 'AbortError') toast('تعذّر حفظ المجلد'); return; }
+        close(f.id);
+      }
+      inp.focus();
+    }
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.fp-x')) close(undefined); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    paint();
+  });
+}
