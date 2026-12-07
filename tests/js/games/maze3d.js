@@ -211,12 +211,13 @@ function maze3dScene() {
   }
   const isDoor = (c, r) => M.doors.some(d => d.c === c && d.r === r);
   function spawnMons() {
-    const n = M.cols >= 25 ? 4 : M.cols >= 19 ? 3 : 2;
+    /* عدد الوحوش يختاره المعلم (١–٥)؛ الألعاب القديمة بلا إعداد تبقى على العدد حسب حجم المتاهة */
+    const set = +Play.cfg.mons, n = set >= 1 ? Math.min(5, Math.round(set)) : M.cols >= 25 ? 4 : M.cols >= 19 ? 3 : 2;
     const pool = [];
     for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) if (M.dist0[r][c] > 7 && !isDoor(c, r)) pool.push({ c, r, k: M.dist0[r][c] + Math.random() * 6 });
     pool.sort((a, b) => b.k - a.k);
     const spots = [];
-    for (const p of pool) { if (spots.length >= n) break; if (spots.every(s => Math.abs(s.c - p.c) + Math.abs(s.r - p.r) >= 5)) spots.push(p); }
+    for (const gap of [5, 3, 1]) for (const p of pool) { if (spots.length >= n) break; if (!spots.includes(p) && spots.every(s => Math.abs(s.c - p.c) + Math.abs(s.r - p.r) >= gap)) spots.push(p); }
     M.mons = spots.map((p, i) => ({ c: p.c, r: p.r, nc: p.c, nr: p.r, t: 1, dir: null, chasing: false, stun: 0, rest: 0, color: MZ_COLORS[i % MZ_COLORS.length], ph: Math.random() * 6 }));
   }
   function stepMon(m) {
@@ -526,7 +527,10 @@ function maze3dScene() {
 }
 
 Play.register({
-  settings: ['lives', 'timer'],
+  settings: [
+    { key: 'mons', label: 'عدد الوحوش', kind: 'range', min: 1, max: 5, def: 3 },
+    'lives', 'timer',
+  ],
   label: q => q.q,
   answer: q => answersOf(q).join('، '),
   round(q, i) {
