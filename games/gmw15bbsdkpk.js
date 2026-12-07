@@ -1,7 +1,7 @@
 /* لعبة «Loyalty» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmw15bbsdkpk",
- "type": "maze",
+ "type": "maze3d",
  "name": "Loyalty",
  "desc": "",
  "settings": {

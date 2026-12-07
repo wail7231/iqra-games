@@ -1,7 +1,7 @@
 /* لعبة «الملائكة» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmwb77y9yiow",
- "type": "maze",
+ "type": "maze3d",
  "name": "الملائكة",
  "desc": "",
  "settings": {

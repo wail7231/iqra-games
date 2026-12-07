@@ -1,7 +1,7 @@
 /* لعبة «Faith levels» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmw159ns60lt",
- "type": "leaves",
+ "type": "islands3d",
  "name": "Faith levels",
  "desc": "",
  "settings": {

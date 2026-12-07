@@ -1,7 +1,7 @@
 /* لعبة «احكام الميم الساكنة» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmwwjdjwjx6t",
- "type": "sub3d",
+ "type": "boat3d",
  "name": "احكام الميم الساكنة",
  "desc": "",
  "settings": {

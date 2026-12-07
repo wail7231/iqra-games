@@ -1,7 +1,7 @@
 /* لعبة «Intention» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmw0v6zuavoj",
- "type": "plane",
+ "type": "jet3d",
  "name": "Intention",
  "desc": "",
  "settings": {

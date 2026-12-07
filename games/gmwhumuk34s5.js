@@ -1,7 +1,7 @@
 /* لعبة «general meaning for first 7 surahs» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmwhumuk34s5",
- "type": "maze",
+ "type": "maze3d",
  "name": "general meaning for first 7 surahs",
  "desc": "",
  "settings": {

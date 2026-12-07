@@ -1,7 +1,7 @@
 /* لعبة «اركان الايمان» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmwuow2ss55y",
- "type": "sub3d",
+ "type": "boat3d",
  "name": "اركان الايمان",
  "desc": "",
  "settings": {

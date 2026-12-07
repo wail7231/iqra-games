@@ -1,7 +1,7 @@
 /* لعبة «Angels» — صُنعت بأداة الألعاب التفاعلية، IQRA Network */
 window.__GAME__ = {
  "id": "gmwb7c24mj1n",
- "type": "plane",
+ "type": "jet3d",
  "name": "Angels",
  "desc": "",
  "settings": {
