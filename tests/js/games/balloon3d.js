@@ -84,13 +84,13 @@ function balloonScene() {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), K3.mat(th.ground, { map: K3.groundTexture(th, 34) }));
     ground.rotation.x = -Math.PI / 2; ground.position.z = -14; S.env.add(ground);
     /* قرى صغيرة بعيدة عن المنصات */
-    for (let v = 0, made = 0; v < 40 && made < 6; v++) {
+    for (let v = 0, made = 0; v < 60 && made < 10; v++) {
       const cx = K3.rnd(-55, 55), cz = K3.rnd(-65, 25);
       if (nearSpot(cx, cz, 11)) continue;
       made++;
       for (let k = 0; k < 5; k++) { const h = house(th), a = k / 5 * Math.PI * 2 + K3.rnd(-.3, .3), r = k ? K3.rnd(4, 6.5) : 0; h.position.set(cx + Math.cos(a) * r, 0, cz + Math.sin(a) * r); h.rotation.y = Math.atan2(cx - h.position.x, cz - h.position.z) + (k ? 0 : Math.random() * 6); S.env.add(h); }
     }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 110; i++) {
       const x = K3.rnd(-70, 70), z = K3.rnd(-80, 35);
       if (nearSpot(x, z, 5.5)) continue;
       const p = K3.prop(th, K3.rnd(1.3, 2.4)); p.position.set(x, 0, z); S.env.add(p);
