@@ -181,11 +181,11 @@ function runScene() {
         /* الريح نسبيّة لسرعة الجري، مع رفرفة متموّجة على طول القماش */
         const fl = 1.2 + v * .16;
         scW.set(Math.sin(t * 13 + i * .9 + tl.ph) * fl, Math.sin(t * 11 + i * 1.3 + tl.ph) * fl * .8, v * 1.05 + 1.2);
-        const k = 7 * dt;
+        const k = 7;
         o.copy(p);
-        p.x += scV.x + (scW.x - scV.x / dt) * k * dt;
+        p.x += scV.x + (scW.x - scV.x / dt) * k * dt * dt;
         p.y += scV.y + ((scW.y - scV.y / dt) * k - 9.8) * dt * dt;
-        p.z += scV.z + (scW.z - scV.z / dt) * k * dt;
+        p.z += scV.z + (scW.z - scV.z / dt) * k * dt * dt;
       }
       for (let it = 0; it < 5; it++) {
         pts[0].copy(scA);
