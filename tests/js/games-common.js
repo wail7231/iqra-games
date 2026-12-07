@@ -596,7 +596,7 @@ async function pickFolder({ title = 'اختر المجلد', current, open, allo
       for (const f of kids(at)) {
         if (exclude.has(f.id)) continue;
         const n = kids(f.id).filter(x => !exclude.has(x.id)).length;
-        const b = tile('', folderColor(f), `<span class="fc-icon">${BIG_FOLDER}</span><strong></strong>${n ? `<small>${n} ›</small>` : ''}`);
+        const b = tile('', folderColor(f), `<span class="fc-icon">${BIG_FOLDER}</span><strong></strong>${n ? `<small>${toAr(n)} ›</small>` : ''}`);
         b.querySelector('strong').textContent = f.name;
         if (f.id === current) b.classList.add('cur');
         /* المجلد الذي فيه مجلدات فرعية يُفتح، وإلا يُختار مباشرة */
