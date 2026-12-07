@@ -253,18 +253,67 @@ function runScene() {
     for (let i = 0; i < 5; i++) { const f = flowerPatch(B()); f.position.set(K3.rnd(-5, 5), 0, K3.rnd(-7, 7)); f.scale.setScalar(.7); g.add(f); }
     return g;
   }
-  function addDeco(z, side, near) {
-    const b = B();
-    let g;
-    if (near) g = Math.random() < .75 ? flowerPatch(b) : rockPile(b);
-    else if (b.lakes && Math.random() < .12) g = lake();
-    else if (Math.random() < .1) g = rockPile(b);
-    else g = b.kind === 'pine' ? treePine(b, K3.rnd(.9, 1.5)) : treeRound(b, K3.rnd(.9, 1.6));
-    const x = side * (near ? K3.rnd(RUN_W + 1, RUN_W + 3.5) : K3.rnd(RUN_W + 3.5, RUN_W + 26));
-    g.position.set(x, 0, z);
+  /* تفاصيل صغيرة يجري البطل بينها: عشب طويل، فطر، حصى، شجيرات، أغصان */
+  function grassClump(b) {
+    const g = new THREE.Group(), n = 5 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) {
+      const t = new THREE.Mesh(G('blade', () => new THREE.ConeGeometry(.06, .8, 4)), M(i % 2 ? b.ground2 : b.ground));
+      const h = K3.rnd(.6, 1.3); t.scale.set(1, h, 1); t.position.set(K3.rnd(-.35, .35), .4 * h, K3.rnd(-.35, .35));
+      t.rotation.set(K3.rnd(-.35, .35), 0, K3.rnd(-.35, .35)); g.add(t);
+    }
+    return g;
+  }
+  function mushrooms(b) {
+    const g = new THREE.Group(), cap = b.id === 'winter' ? '#C0392B' : ['#E5533D', '#F2A541', '#C98B5A'][Math.floor(Math.random() * 3)];
+    for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) {
+      const s = K3.rnd(.6, 1.2), x = K3.rnd(-.4, .4), z = K3.rnd(-.4, .4);
+      const st = new THREE.Mesh(G('mst', () => new THREE.CylinderGeometry(.05, .07, .26, 7)), M('#F3EAD8')); st.scale.setScalar(s); st.position.set(x, .13 * s, z); g.add(st);
+      const c = new THREE.Mesh(G('mcap', () => new THREE.SphereGeometry(.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)), M(cap)); c.scale.setScalar(s); c.position.set(x, .25 * s, z); g.add(c);
+      const d = new THREE.Mesh(G('mdot', () => new THREE.SphereGeometry(.03, 6, 4)), M('#FFFFFF')); d.position.set(x + .06 * s, .36 * s, z); g.add(d);
+    }
+    return g;
+  }
+  function pebbles(b) {
+    const g = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const r = new THREE.Mesh(G('peb', () => new THREE.DodecahedronGeometry(.2, 0)), M(b.id === 'winter' ? '#C9D6E4' : i % 2 ? '#A9A196' : '#8C857B', { flatShading: true }));
+      const s = K3.rnd(.5, 1.4); r.scale.set(s, s * .6, s); r.position.set(K3.rnd(-.7, .7), .05, K3.rnd(-.7, .7)); r.rotation.y = K3.rnd(0, 6); g.add(r);
+    }
+    return g;
+  }
+  function bush(b) {
+    const g = new THREE.Group(), c = b.kind === 'pine' ? '#3B7D63' : b.trees[Math.floor(Math.random() * b.trees.length)];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(G('blob', () => new THREE.IcosahedronGeometry(1, 1)), M(c, { flatShading: true }));
+      const r = K3.rnd(.45, .8); m.scale.set(r, r * .8, r); m.position.set(K3.rnd(-.6, .6), r * .55, K3.rnd(-.5, .5)); g.add(m);
+    }
+    if (b.flowers) for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(G('flw', () => new THREE.IcosahedronGeometry(.11, 0)), M(b.flowers[i % b.flowers.length])); f.position.set(K3.rnd(-.7, .7), K3.rnd(.5, 1.1), K3.rnd(-.6, .6)); g.add(f); }
+    return g;
+  }
+  function branch(b) {
+    const g = new THREE.Group();
+    const t = new THREE.Mesh(G('brn', () => new THREE.CylinderGeometry(.07, .1, 2.2, 6)), M(b.trunk)); t.rotation.z = Math.PI / 2; t.position.y = .08; g.add(t);
+    const k = new THREE.Mesh(G('brk', () => new THREE.CylinderGeometry(.03, .05, .7, 5)), M(b.trunk)); k.position.set(.4, .25, .1); k.rotation.z = -.8; g.add(k);
+    return g;
+  }
+  /* zone: mid = حيث يجري البطل (أشياء صغيرة فقط)، edge = السفوح القريبة، far = التلال البعيدة */
+  function addDeco(z, side, zone) {
+    const b = B(), r = Math.random();
+    let g, x;
+    if (zone === 'mid') {
+      g = r < .3 ? flowerPatch(b) : r < .55 ? grassClump(b) : r < .72 ? pebbles(b) : r < .86 ? mushrooms(b) : branch(b);
+      x = K3.rnd(-RUN_FREE, RUN_FREE);
+    } else if (zone === 'edge') {
+      g = r < .25 ? bush(b) : r < .35 ? rockPile(b) : r < .45 ? flowerPatch(b) : b.kind === 'pine' ? treePine(b, K3.rnd(.9, 1.5)) : treeRound(b, K3.rnd(.9, 1.6));
+      x = side * K3.rnd(RUN_FREE + 2.5, 34);
+    } else {
+      g = r < .12 ? rockPile(b) : b.kind === 'pine' ? treePine(b, K3.rnd(1.2, 2)) : treeRound(b, K3.rnd(1.2, 2));
+      x = side * K3.rnd(34, 80);
+    }
+    g.position.set(x, gy(x, z) - .05, z);
     g.rotation.y = Math.random() * 6;
     world.add(g);
-    decos.push({ g, z, side, near });
+    decos.push({ g, z, side, zone });
   }
 
   /* ---------- القبة السماوية: ألوانها تتحول بنعومة بين الطبائع ---------- */
