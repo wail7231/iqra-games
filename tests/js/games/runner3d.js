@@ -61,11 +61,11 @@ function runScene() {
   const S = K3.create({ fov: 62, fogNear: 80, fogFar: RUN_FAR + 25, ratio: .6 });
   const { scene, camera } = S;
   const joy = K3.joystick(S);
-  const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0 };
+  const P = S.P = { x: 0, y: 0, vy: 0, vx: 0, v: 0, boost: 0, air: 0, jumps: 0, flip: 0, glide: false, stagger: 0, phase: 0, dist: 0, fireCd: 0, hitFlash: 0, accS: 0, lastV: 0, land: 0, side: 0, brake: 0 };
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
   S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
-  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0;
+  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null;
   const gc1 = new THREE.Color(), gc2 = new THREE.Color();
   /* ارتفاع الأرض عند نقطة في المشهد (z سالب = أمام البطل) */
   const gy = (x, z) => runH(x, P.dist - z);
@@ -122,7 +122,12 @@ function runScene() {
     const neck = new THREE.Group(); neck.position.y = .62; spine.add(neck);
     const nk = limb(.14, .036, .044); nk.rotation.x = Math.PI; neck.add(nk);
     const head = ball(.165); head.position.set(0, .25, -.01); head.scale.set(.94, 1.1, 1); neck.add(head);
-    const J = { root, hips, spine, neck };
+    /* الوشاح الأحمر: لفّتان حول الرقبة وعقدة خلفها، ومنها يتطاير الذيلان */
+    const sm = material || new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 35, specular: new THREE.Color('#5A1010') });
+    const wrap1 = new THREE.Mesh(G('scw1', () => new THREE.TorusGeometry(.078, .038, 8, 20)), sm); wrap1.rotation.x = Math.PI / 2; wrap1.position.y = .05; neck.add(wrap1);
+    const wrap2 = new THREE.Mesh(G('scw2', () => new THREE.TorusGeometry(.092, .036, 8, 20)), sm); wrap2.rotation.set(Math.PI / 2 - .25, 0, 0); wrap2.position.set(0, -.01, .005); neck.add(wrap2);
+    const knot = new THREE.Mesh(G('sck', () => new THREE.SphereGeometry(.05, 10, 8)), sm); knot.scale.set(1.1, .8, .8); knot.position.set(0, .01, .11); neck.add(knot);
+    const J = { root, hips, spine, neck, knot };
     for (const s of [-1, 1]) {
       const side = s < 0 ? 'L' : 'R';
       /* الذراع */
@@ -143,10 +148,76 @@ function runScene() {
     root.userData.J = J;
     return root;
   }
+  /* ذيلا الوشاح: سلسلة نقاط تسحبها الريح وتجرّها الجاذبية، ويُبنى منها شريط قماش */
+  function makeScarf() {
+    const mat = new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 25, side: THREE.DoubleSide });
+    const tails = [{ n: 12, seg: .14, w: .15, ph: 0, dx: .035 }, { n: 9, seg: .13, w: .12, ph: 1.9, dx: -.035 }].map(o => {
+      const pts = Array.from({ length: o.n }, () => new THREE.Vector3()), old = pts.map(p => p.clone());
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(o.n * 6), 3));
+      const idx = []; for (let i = 0; i < o.n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      geo.setIndex(idx);
+      const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; world.add(mesh);
+      return Object.assign(o, { pts, old, geo, mesh, ready: false });
+    });
+    return { tails, mat };
+  }
+  const scA = new THREE.Vector3(), scV = new THREE.Vector3(), scW = new THREE.Vector3(), scD = new THREE.Vector3(), scS = new THREE.Vector3(), scN = new THREE.Vector3(), scUp = new THREE.Vector3(0, 1, 0);
+  function updateScarf(dt, t) {
+    if (!scarf || !man) return;
+    dt = Math.min(dt, 1 / 30);
+    man.updateMatrixWorld(true);
+    const v = P.v;
+    for (const tl of scarf.tails) {
+      man.userData.J.knot.getWorldPosition(scA); world.worldToLocal(scA); scA.x += tl.dx;
+      const { pts, old, n, seg } = tl;
+      if (!tl.ready || pts[0].distanceTo(scA) > 3) {
+        pts.forEach((p, i) => { p.set(scA.x, scA.y - i * seg * .5, scA.z + i * seg * .85); old[i].copy(p); });
+        tl.ready = true;
+      }
+      for (let i = 1; i < n; i++) {
+        const p = pts[i], o = old[i];
+        scV.subVectors(p, o).multiplyScalar(.985);
+        /* الريح نسبيّة لسرعة الجري، مع رفرفة متموّجة على طول القماش */
+        const fl = 1.2 + v * .16;
+        scW.set(Math.sin(t * 13 + i * .9 + tl.ph) * fl * 1.4, Math.sin(t * 11 + i * 1.3 + tl.ph) * fl * .8 + v * .28, v * 1.05 + 1.2);
+        const k = 7;
+        o.copy(p);
+        p.x += scV.x + (scW.x - scV.x / dt) * k * dt * dt;
+        p.y += scV.y + ((scW.y - scV.y / dt) * k - 9.8) * dt * dt;
+        p.z += scV.z + (scW.z - scV.z / dt) * k * dt * dt;
+      }
+      for (let it = 0; it < 5; it++) {
+        pts[0].copy(scA);
+        for (let i = 1; i < n; i++) {
+          scD.subVectors(pts[i], pts[i - 1]);
+          const d = scD.length() || 1e-4;
+          pts[i].copy(pts[i - 1]).addScaledVector(scD, seg / d);
+        }
+      }
+      for (let i = 1; i < n; i++) { const p = pts[i], gy = runH(p.x, P.dist - p.z) + .04; if (p.y < gy) p.y = gy; }
+      /* شريط القماش: عرضه يتلوّى ويستدق نحو الطرف */
+      const pos = tl.geo.attributes.position;
+      for (let i = 0; i < n; i++) {
+        scD.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]).normalize();
+        scS.crossVectors(scD, scUp); if (scS.lengthSq() < 1e-4) scS.set(1, 0, 0); scS.normalize();
+        scN.crossVectors(scS, scD).normalize();
+        const tw = Math.sin(t * 9 + i * .8 + tl.ph) * .55 * Math.min(1, i / 3), hw = tl.w * .5 * (1 - i / n * .35);
+        scS.multiplyScalar(Math.cos(tw) * hw).addScaledVector(scN, Math.sin(tw) * hw);
+        const p = pts[i];
+        pos.setXYZ(i * 2, p.x - scS.x, p.y - scS.y, p.z - scS.z);
+        pos.setXYZ(i * 2 + 1, p.x + scS.x, p.y + scS.y, p.z + scS.z);
+      }
+      pos.needsUpdate = true; tl.geo.computeVertexNormals(); tl.geo.computeBoundingSphere();
+      tl.mesh.visible = man.visible;
+    }
+  }
   /* وضعية الجسم في كل لحظة */
   function pose(J, t) {
     const v = P.v, run = Math.min(1, v / 30), sprint = Math.max(0, Math.min(1, (v - 30) / 25));
-    const air = P.y > .05 || P.vy > 0;
+    const air = P.y > .05 || P.vy > 0, side = P.side, aside = Math.abs(side);
+    J.hips.rotation.z = 0; J.spine.rotation.z = 0; J.neck.rotation.y = 0; J.neck.rotation.z = 0; J.spine.rotation.y = 0;
+    for (const s of ['L', 'R']) { J['hp' + s].rotation.z = 0; J['hp' + s].rotation.y = 0; }
     if (air) {
       const k = P.glide ? 1 : 0;
       J.spine.rotation.x = -.25 - k * .2;
@@ -156,15 +227,34 @@ function runScene() {
       J.anL.rotation.x = J.anR.rotation.x = .3;
       J.hips.position.y = 1.0;
       J.neck.rotation.x = .15;
+      /* في الهواء: الساقان تجدّفان والجسم يميل مع الاتجاه */
+      if (!P.glide) { const c = Math.sin(t * 9) * .18; J.hpL.rotation.x += c; J.hpR.rotation.x -= c; }
+      J.spine.rotation.z = -side * .2; J.neck.rotation.y = -side * .3;
+      return;
+    }
+    if (v < .5 && aside > .12) {
+      /* خطوات جانبية: الساقان تتباعدان وتتقاربان، والجسم منخفض متوازن */
+      const q = t * 13, st = Math.abs(Math.sin(q)), d = Math.sign(side);
+      const lead = d > 0 ? 'R' : 'L', trail = d > 0 ? 'L' : 'R';
+      J['hp' + lead].rotation.z = d * (.12 + st * .32); J['hp' + trail].rotation.z = -d * (.06 + (1 - st) * .14);
+      for (const s of ['L', 'R']) { J['hp' + s].rotation.x = .35; J['kn' + s].rotation.x = -.7; J['an' + s].rotation.x = .3; J['el' + s].rotation.x = 1.1; }
+      J.shL.rotation.set(-.5, 0, -.35 - st * .15); J.shR.rotation.set(-.5, 0, .35 + st * .15);
+      J.spine.rotation.x = -.28; J.spine.rotation.z = -d * .08;
+      J.neck.rotation.x = .2; J.neck.rotation.y = -d * .25;
+      J.hips.position.y = .9 + st * .05;
+      landPose(J);
       return;
     }
     if (v < .5) {
-      /* واقف: تنفّس خفيف */
-      const b = Math.sin(t * 2) * .02;
-      J.spine.rotation.x = b; J.neck.rotation.x = -b;
+      /* واقف: تنفّس خفيف، ويتلفّت أحيانًا وينقل وزنه */
+      const b = Math.sin(t * 2) * .02, look = Math.sin(t * .55) * Math.max(0, Math.sin(t * .23)) * .55;
+      J.spine.rotation.x = b; J.neck.rotation.x = -b; J.neck.rotation.y = look;
       for (const s of ['L', 'R']) { J['hp' + s].rotation.x = 0; J['kn' + s].rotation.x = 0; J['an' + s].rotation.x = 0; J['el' + s].rotation.x = .15; }
+      const w = Math.sin(t * .8) * .04;
+      J.hips.rotation.z = w; J.spine.rotation.z = -w * 1.2; J.hpL.rotation.z = -w; J.hpR.rotation.z = -w;
       J.shL.rotation.set(0, 0, -.12); J.shR.rotation.set(0, 0, .12);
-      J.hips.position.y = 1.0 + b * .3;
+      J.hips.position.y = 1.0 + b * .3 - Math.abs(w) * .3;
+      landPose(J);
       return;
     }
     /* دورة الجري: الفخذ يتأرجح، والركبة تنثني أكثر عند رجوع الساق، والذراعان عكس الساقين */
@@ -186,6 +276,42 @@ function runScene() {
     J.spine.rotation.y = Math.sin(p) * .12 * run;
     J.neck.rotation.x = .1 + sprint * .2;
     J.hips.position.y = .98 - run * .05 + Math.abs(Math.cos(p)) * .07 * (run + .3);
+    /* تأرجح الوركين وثبات الرأس */
+    J.hips.rotation.z = Math.sin(p) * .07 * (run + .2);
+    J.spine.rotation.z = -Math.sin(p) * .05 * (run + .2);
+    J.neck.rotation.x -= Math.abs(Math.cos(p)) * .06 * run;
+    /* الانعطاف: ميلان نحو الداخل، والرأس ينظر للجهة، والذراع الخارجية تنفرج للتوازن */
+    J.spine.rotation.z += -side * .22;
+    J.neck.rotation.y = -side * .4; J.neck.rotation.z = side * .12;
+    J.hpL.rotation.z = J.hpR.rotation.z = side * .1;
+    J[side > 0 ? 'shL' : 'shR'].rotation.z += (side > 0 ? -1 : 1) * aside * .5;
+    /* التسارع يميل الجسم للأمام */
+    const ac = Math.max(0, Math.min(1, P.accS / 40));
+    J.spine.rotation.x -= ac * .3; J.neck.rotation.x += ac * .12;
+    /* الكبح: ميلان للخلف وساق ممدودة للأمام كالانزلاق */
+    const br = P.brake;
+    if (br > .01) {
+      const mix = (o, k, to) => { o[k] += (to - o[k]) * br; };
+      mix(J.spine.rotation, 'x', .32); mix(J.neck.rotation, 'x', -.15);
+      mix(J.hpL.rotation, 'x', .95); mix(J.knL.rotation, 'x', -.12); mix(J.anL.rotation, 'x', -.35);
+      mix(J.hpR.rotation, 'x', -.15); mix(J.knR.rotation, 'x', -1.1); mix(J.anR.rotation, 'x', .4);
+      mix(J.shL.rotation, 'x', .9); mix(J.shR.rotation, 'x', .6); mix(J.elL.rotation, 'x', .5); mix(J.elR.rotation, 'x', .5);
+      mix(J.shL.rotation, 'z', -.5); mix(J.shR.rotation, 'z', .5);
+      mix(J.hips.position, 'y', .82);
+    }
+    landPose(J);
+  }
+  /* ارتداد الهبوط: الركبتان تنثنيان والجسم ينخفض ثم يعود */
+  function landPose(J) {
+    const l = P.land;
+    if (l <= 0) return;
+    const k = Math.sin(Math.min(1, l) * Math.PI * .5);
+    J.hips.position.y -= k * .2;
+    J.hpL.rotation.x += k * .45; J.hpR.rotation.x += k * .45;
+    J.knL.rotation.x -= k * .8; J.knR.rotation.x -= k * .8;
+    J.anL.rotation.x += k * .35; J.anR.rotation.x += k * .35;
+    J.spine.rotation.x -= k * .28;
+    J.shL.rotation.z -= k * .3; J.shR.rotation.z += k * .3;
   }
 
   /* ---------- الطبيعة ---------- */
@@ -297,6 +423,87 @@ function runScene() {
     return g;
   }
   /* zone: mid = حيث يجري البطل (أشياء صغيرة فقط)، edge = السفوح القريبة، far = التلال البعيدة */
+  /* ---------- لمسات الطبيعة: أسوار وفوانيس ولافتات وطواحين وبيوت ---------- */
+  const glowMat = c => M(c, { emissive: new THREE.Color(c) });
+  function fence(b) {
+    const g = new THREE.Group(), wood = M(b.kind === 'pine' ? '#6B4A32' : '#A8774A');
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(G('fpost', () => new THREE.BoxGeometry(.16, 1.15, .16)), wood); p.position.set(0, .55, i * 1.45 - 2.2); g.add(p);
+      const c = new THREE.Mesh(G('fcap', () => new THREE.ConeGeometry(.14, .2, 4)), wood); c.position.set(0, 1.22, i * 1.45 - 2.2); c.rotation.y = Math.PI / 4; g.add(c);
+    }
+    for (const y of [.42, .85]) { const r = new THREE.Mesh(G('frail', () => new THREE.BoxGeometry(.07, .12, 4.7)), wood); r.position.y = y; g.add(r); }
+    if (b.flowers && Math.random() < .6) for (let i = 0; i < 5; i++) { const fl = new THREE.Mesh(G('flw', () => new THREE.IcosahedronGeometry(.11, 0)), M(b.flowers[i % b.flowers.length])); fl.position.set(K3.rnd(-.25, .25), K3.rnd(.15, .5), K3.rnd(-2.2, 2.2)); g.add(fl); }
+    g.userData.rot = K3.rnd(-.12, .12); return g;
+  }
+  function lamp(b) {
+    const g = new THREE.Group(), iron = M('#2E2A28');
+    const base = new THREE.Mesh(G('lbase', () => new THREE.CylinderGeometry(.2, .26, .3, 8)), iron); base.position.y = .15; g.add(base);
+    const pole = new THREE.Mesh(G('lpole', () => new THREE.CylinderGeometry(.06, .08, 2.8, 8)), iron); pole.position.y = 1.5; g.add(pole);
+    const arm = new THREE.Mesh(G('larm', () => new THREE.BoxGeometry(.6, .05, .05)), iron); arm.position.set(.28, 2.82, 0); g.add(arm);
+    const lan = new THREE.Mesh(G('llan', () => new THREE.BoxGeometry(.26, .32, .26)), glowMat('#FFE3A0')); lan.position.set(.52, 2.55, 0); g.add(lan);
+    const cap = new THREE.Mesh(G('lcap', () => new THREE.ConeGeometry(.24, .18, 4)), iron); cap.position.set(.52, 2.8, 0); cap.rotation.y = Math.PI / 4; g.add(cap);
+    const halo = sprite('#FFD27A', 1.6, .5, true); halo.position.set(.52, 2.55, 0); g.add(halo);
+    const ph = Math.random() * 6;
+    g.userData.tick = (dt, t) => { halo.material.opacity = .42 + Math.sin(t * 3.1 + ph) * .07 + Math.sin(t * 7.3 + ph) * .04; };
+    g.userData.face = true; return g;
+  }
+  function signpost(b) {
+    const g = new THREE.Group(), wood = M('#8A5A34');
+    const p = new THREE.Mesh(G('spost', () => new THREE.CylinderGeometry(.08, .1, 2.4, 6)), wood); p.position.y = 1.2; g.add(p);
+    const cols = b.flowers || ['#F7C948', '#E5559A'];
+    [[2.05, 1, .3], [1.6, -1, -.4]].forEach(([y, d, ry], i) => {
+      const a = new THREE.Group(); a.position.y = y; a.rotation.y = ry; g.add(a);
+      const bd = new THREE.Mesh(G('sboard', () => new THREE.BoxGeometry(1.1, .3, .06)), M(cols[i % cols.length])); bd.position.x = d * .5; a.add(bd);
+      const tip = new THREE.Mesh(G('stip', () => new THREE.CylinderGeometry(0, .21, .3, 3)), M(cols[i % cols.length])); tip.rotation.z = -d * Math.PI / 2; tip.rotation.y = Math.PI / 2; tip.position.x = d * 1.12; a.add(tip);
+    });
+    return g;
+  }
+  function windmill(b) {
+    const g = new THREE.Group();
+    const tower = new THREE.Mesh(G('wtow', () => new THREE.CylinderGeometry(.9, 1.5, 5.2, 8)), M(b.id === 'winter' ? '#DCE3EC' : '#F3E6D2')); tower.position.y = 2.6; g.add(tower);
+    const roof = new THREE.Mesh(G('wroof', () => new THREE.ConeGeometry(1.25, 1.5, 8)), M(b.id === 'autumn' ? '#7A3B1E' : '#B5452F')); roof.position.y = 5.95; g.add(roof);
+    const door = new THREE.Mesh(G('wdoor', () => new THREE.BoxGeometry(.6, 1.1, .1)), M('#6B4A32')); door.position.set(0, .55, 1.4); g.add(door);
+    const win = new THREE.Mesh(G('wwin', () => new THREE.BoxGeometry(.4, .4, .1)), glowMat('#FFE7A0')); win.position.set(0, 3.4, 1.1); g.add(win);
+    const rotor = new THREE.Group(); rotor.position.set(0, 5.1, 1.2); g.add(rotor);
+    const hub = new THREE.Mesh(G('whub', () => new THREE.SphereGeometry(.25, 10, 8)), M('#5A3A22')); rotor.add(hub);
+    for (let i = 0; i < 4; i++) {
+      const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 2; rotor.add(arm);
+      const sail = new THREE.Mesh(G('wsail', () => new THREE.BoxGeometry(.62, 3.2, .05)), M('#FFFFFF')); sail.position.set(.18, 1.85, 0); arm.add(sail);
+      const spar = new THREE.Mesh(G('wspar', () => new THREE.BoxGeometry(.1, 3.5, .08)), M('#6B4A32')); spar.position.y = 1.8; arm.add(spar);
+    }
+    const sp = K3.rnd(.7, 1.4);
+    g.userData.tick = dt => { rotor.rotation.z += dt * sp; };
+    g.scale.setScalar(K3.rnd(1.3, 1.8)); g.userData.rot = K3.rnd(-.5, .5); return g;
+  }
+  function cottage(b) {
+    const g = new THREE.Group(), walls = ['#F5E6C8', '#EED9B7', '#F2D3C2', '#E8EEF2'];
+    const body = new THREE.Mesh(G('cbody', () => new THREE.BoxGeometry(3, 2, 2.6)), M(walls[Math.floor(Math.random() * walls.length)])); body.position.y = 1; g.add(body);
+    const roof = new THREE.Mesh(G('croof', () => new THREE.ConeGeometry(2.45, 1.7, 4)), M(b.id === 'winter' ? '#F4F8FC' : ['#B5452F', '#7A3B1E', '#3F6E8C'][Math.floor(Math.random() * 3)]));
+    roof.position.y = 2.85; roof.rotation.y = Math.PI / 4; roof.scale.set(1.08, 1, .9); g.add(roof);
+    const ch = new THREE.Mesh(G('cchim', () => new THREE.BoxGeometry(.4, 1.1, .4)), M('#8C5A44')); ch.position.set(.8, 3.2, -.3); g.add(ch);
+    const door = new THREE.Mesh(G('cdoor', () => new THREE.BoxGeometry(.65, 1.15, .06)), M('#6B4A32')); door.position.set(0, .58, 1.31); g.add(door);
+    for (const x of [-.95, .95]) { const w = new THREE.Mesh(G('cwin', () => new THREE.BoxGeometry(.55, .55, .06)), glowMat('#FFE7A0')); w.position.set(x, 1.2, 1.31); g.add(w); }
+    const smoke = [0, 1, 2].map(i => { const p = sprite('#FFFFFF', .8, .45); g.add(p); return p; });
+    const ph = Math.random() * 3;
+    g.userData.tick = (dt, t) => smoke.forEach((p, i) => { const k = ((t * .35 + ph + i / 3) % 1); p.position.set(.8 + Math.sin(k * 5) * .3 + k * .6, 3.8 + k * 2.4, -.3); p.scale.setScalar(.6 + k * 1.2); p.material.opacity = .5 * (1 - k); });
+    g.scale.setScalar(K3.rnd(1.1, 1.5)); g.userData.rot = K3.rnd(-.6, .6); return g;
+  }
+  function farmProp(b) {
+    const g = new THREE.Group();
+    if (b.id === 'autumn') {
+      const hay = new THREE.Mesh(G('hay', () => new THREE.CylinderGeometry(.7, .7, 1.2, 14)), M('#E2B85A')); hay.rotation.z = Math.PI / 2; hay.position.y = .7; g.add(hay);
+      for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(G('pump', () => new THREE.SphereGeometry(.35, 12, 8)), M('#E8761E')); p.scale.set(1, .72, 1); p.position.set(K3.rnd(-1.3, 1.3), .25, K3.rnd(.8, 1.6)); g.add(p); const st = new THREE.Mesh(G('pst', () => new THREE.CylinderGeometry(.04, .05, .18, 5)), M('#4E6B2A')); st.position.set(p.position.x, .5, p.position.z); g.add(st); }
+    } else if (b.id === 'winter') {
+      for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(G('crys', () => new THREE.OctahedronGeometry(.35, 0)), M('#BFE3F5', { emissive: new THREE.Color('#3A6A8A'), transparent: true, opacity: .9 })); const h = K3.rnd(.8, 2); c.scale.set(.7, h, .7); c.position.set(K3.rnd(-.6, .6), h * .3, K3.rnd(-.6, .6)); c.rotation.set(K3.rnd(-.3, .3), K3.rnd(0, 3), K3.rnd(-.3, .3)); g.add(c); }
+    } else {
+      const st = M('#A9A39A'), wood = M('#7A5230');
+      const well = new THREE.Mesh(G('well', () => new THREE.CylinderGeometry(.8, .85, .8, 12, 1, true)), M('#A9A39A', { side: THREE.DoubleSide })); well.position.y = .4; g.add(well);
+      const water = new THREE.Mesh(G('wwat', () => new THREE.CircleGeometry(.75, 12)), M('#4FA3D9')); water.rotation.x = -Math.PI / 2; water.position.y = .55; g.add(water);
+      for (const x of [-.7, .7]) { const p = new THREE.Mesh(G('wpost', () => new THREE.BoxGeometry(.12, 1.7, .12)), wood); p.position.set(x, 1.2, 0); g.add(p); }
+      const rf = new THREE.Mesh(G('wrf', () => new THREE.ConeGeometry(1.2, .7, 4)), M('#B5452F')); rf.position.y = 2.35; rf.rotation.y = Math.PI / 4; g.add(rf);
+    }
+    return g;
+  }
   function addDeco(z, side, zone) {
     const b = B(), r = Math.random();
     let g, x;
@@ -304,14 +511,15 @@ function runScene() {
       g = r < .3 ? flowerPatch(b) : r < .55 ? grassClump(b) : r < .72 ? pebbles(b) : r < .86 ? mushrooms(b) : branch(b);
       x = K3.rnd(-RUN_FREE, RUN_FREE);
     } else if (zone === 'edge') {
-      g = r < .25 ? bush(b) : r < .35 ? rockPile(b) : r < .45 ? flowerPatch(b) : b.kind === 'pine' ? treePine(b, K3.rnd(.9, 1.5)) : treeRound(b, K3.rnd(.9, 1.6));
+      g = r < .2 ? bush(b) : r < .27 ? rockPile(b) : r < .36 ? flowerPatch(b) : r < .47 ? fence(b) : r < .55 ? lamp(b) : r < .59 ? signpost(b) : r < .63 ? farmProp(b) : b.kind === 'pine' ? treePine(b, K3.rnd(.9, 1.5)) : treeRound(b, K3.rnd(.9, 1.6));
       x = side * K3.rnd(RUN_FREE + 2.5, 34);
+      if (g.userData.face || g.userData.rot !== undefined) x = side * K3.rnd(RUN_FREE + 1.6, RUN_FREE + 5);
     } else {
-      g = r < .12 ? rockPile(b) : b.kind === 'pine' ? treePine(b, K3.rnd(1.2, 2)) : treeRound(b, K3.rnd(1.2, 2));
+      g = r < .1 ? rockPile(b) : r < .2 ? windmill(b) : r < .32 ? cottage(b) : r < .38 ? farmProp(b) : b.kind === 'pine' ? treePine(b, K3.rnd(1.2, 2)) : treeRound(b, K3.rnd(1.2, 2));
       x = side * K3.rnd(34, 80);
     }
     g.position.set(x, gy(x, z) - .05, z);
-    g.rotation.y = Math.random() * 6;
+    g.rotation.y = g.userData.face ? (side > 0 ? Math.PI : 0) : g.userData.rot !== undefined ? g.userData.rot : Math.random() * 6;
     world.add(g);
     decos.push({ g, z, side, zone });
   }
@@ -390,7 +598,10 @@ function runScene() {
       addDeco(z + K3.rnd(-2, 2), -1, 'edge'); addDeco(z + K3.rnd(-2, 2), 1, 'edge');
       if (Math.random() < .6) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
       addDeco(z + K3.rnd(-2, 2), 0, 'mid'); if (Math.random() < .5) addDeco(z + K3.rnd(-2, 2), 0, 'mid');
+      if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'edge');
+      if (Math.random() < .35) addDeco(z + K3.rnd(-2, 2), Math.random() < .5 ? -1 : 1, 'far');
     }
+
     /* البطل */
     man = stickman(); man.scale.setScalar(1.15); world.add(man);
     shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25, depthWrite: false }));
@@ -406,6 +617,7 @@ function runScene() {
     }
     ghosts.forEach(gh => gh.g.traverse(n => gh.nodes.push(n)));
     S.manNodes = []; man.traverse(n => S.manNodes.push(n));
+    scarf = makeScarf();
     /* خطوط السرعة والمتطايرات تتبع ارتفاع البطل فوق التلال */
     lineG = new THREE.Group(); S.env.add(lineG);
     for (let i = 0; i < 46; i++) {
@@ -669,6 +881,7 @@ function runScene() {
 
   let shake = 0, ghostT = 0, manY = 0, camY = 3;
   const tmpV = new THREE.Vector3();
+  S._decos = decos;
   S.onFrame = dt => {
     if (!world) return;
     const live = S.started && !Play.finished;
@@ -698,9 +911,14 @@ function runScene() {
       P.vy -= (P.glide ? 9 : 30) * dt;
       if (P.glide) P.vy = Math.max(P.vy, -2.2);
       P.y = Math.max(0, P.y + P.vy * dt);
-      if (P.y === 0) { P.vy = 0; P.jumps = 0; P.glide = false; for (let i = 0; i < 5; i++) puff(P.x, .1, .2, B().ground2, .8); }
+      if (P.y === 0) { P.land = Math.min(1, .45 + Math.max(0, -P.vy) / 30); P.vy = 0; P.jumps = 0; P.glide = false; for (let i = 0; i < 5; i++) puff(P.x, .1, .2, B().ground2, .8); }
     }
     P.flip = Math.max(0, P.flip - dt * 1.6);
+    P.land = Math.max(0, P.land - dt * 3.2);
+    if (dt > 0) { P.accS += ((P.v - P.lastV) / dt - P.accS) * Math.min(1, dt * 6); P.lastV = P.v; }
+    P.side += (Math.max(-1, Math.min(1, P.vx / 11)) - P.side) * Math.min(1, dt * 8);
+    const braking = live && wantRun < -.2 && P.v > 6 && P.y < .05;
+    P.brake += ((braking ? 1 : 0) - P.brake) * Math.min(1, dt * (braking ? 9 : 5));
     /* تبدل الطبيعة */
     if (P.dist > biomeAt) setBiome(nextBiome, true);
     paintSky(Math.min(1, dt * 1.2));
@@ -711,9 +929,12 @@ function runScene() {
       manY = g0 + P.y;
       man.position.set(P.x, manY, 0);
       man.rotation.z = -P.vx * .025;
+      man.rotation.y = -P.side * (.12 + Math.min(1, P.v / 30) * .18);
       man.rotation.x += (-slope * .5 * (P.y < .05 ? 1 : 0) - man.rotation.x) * Math.min(1, dt * 6);
       pose(man.userData.J, S.t);
       man.userData.J.hips.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
+      updateScarf(dt, S.t);
+      if (P.brake > .4 && P.v > 6 && Math.random() < .6) puff(P.x + K3.rnd(-.25, .25), .08, -.2, B().ground2, .9);
       man.visible = !(P.hitFlash > 0 && Math.floor(S.t * 20) % 2);
       shadow.position.set(P.x, g0 + .06, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
       const blur = Math.max(0, Math.min(.55, (v - 38) / 30)) * (P.y < .05 ? 1 : 0);
@@ -737,6 +958,7 @@ function runScene() {
     for (let i = decos.length - 1; i >= 0; i--) {
       const d = decos[i];
       d.z += v * dt; d.g.position.z = d.z;
+      if (d.g.userData.tick) d.g.userData.tick(dt, S.t);
       if (d.z > 14) { world.remove(d.g); decos.splice(i, 1); addDeco(d.z - RUN_FAR - 14, d.side, d.zone); }
     }
     /* ما يتطاير */
