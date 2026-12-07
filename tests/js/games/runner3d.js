@@ -164,14 +164,14 @@ function runScene() {
   }
   const scA = new THREE.Vector3(), scV = new THREE.Vector3(), scW = new THREE.Vector3(), scD = new THREE.Vector3(), scS = new THREE.Vector3(), scN = new THREE.Vector3(), scUp = new THREE.Vector3(0, 1, 0);
   function updateScarf(dt, t) {
-    if (!scarf || !man) return;
+    if (!scarf || !man || !(dt > 0)) return;
     dt = Math.min(dt, 1 / 30);
     man.updateMatrixWorld(true);
     const v = P.v;
     for (const tl of scarf.tails) {
       man.userData.J.knot.getWorldPosition(scA); world.worldToLocal(scA); scA.x += tl.dx;
       const { pts, old, n, seg } = tl;
-      if (!tl.ready || pts[0].distanceTo(scA) > 3) {
+      if (!tl.ready || !(pts[n - 1].x === pts[n - 1].x) || pts[0].distanceTo(scA) > 3) {
         pts.forEach((p, i) => { p.set(scA.x, scA.y - i * seg * .5, scA.z + i * seg * .85); old[i].copy(p); });
         tl.ready = true;
       }
