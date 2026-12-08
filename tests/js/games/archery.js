@@ -64,17 +64,20 @@ Play.register({
     };
     token.targets = targets;   // للفحص من أدوات المطوّر
     token.state = () => ({ W, H, g, vmax, bow, cv, arrow });
-    let W = 0, H = 0, R = 30, g = 600, vmax = 900, missed = false, done = false;
+    let W = 0, H = 0, R = 30, g = 600, vmax = 900, missed = false, done = false, SC = 1;
     const bow = { x: 0, y: 0 };
     const size = () => {
-      W = wrap.clientWidth;
-      const cap = document.body.classList.contains('is-fs') ? window.innerHeight - 40 : 480;
-      H = Math.round(document.body.classList.contains('is-fs') ? cap : Math.min(cap, Math.max(300, W * .56)));
+      /* في ملء الشاشة يُرسم كل شيء بمقياس أكبر (أهداف وقوس وخط)، لا ساحة أوسع بأشياء صغيرة */
+      const fsOn = document.body.classList.contains('is-fs');
+      const pw = wrap.clientWidth;
+      const ph = Math.round(fsOn ? window.innerHeight - 40 : Math.min(480, Math.max(300, pw * .56)));
+      SC = fsOn ? Math.max(1, Math.min(pw / 980, ph / 540)) : 1;
+      W = pw / SC; H = ph / SC;
       const dpr = window.devicePixelRatio || 1;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      cv.style.height = H + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cv.width = Math.round(pw * dpr);
+      cv.height = Math.round(ph * dpr);
+      cv.style.height = ph + 'px';
+      ctx.setTransform(dpr * SC, 0, 0, dpr * SC, 0, 0);
       R = Math.max(22, Math.min(36, W * .042));
       g = H * 1.7;
       vmax = Math.sqrt(g * W * 1.25);
@@ -89,7 +92,7 @@ Play.register({
     /* التصويب: سحب للخلف من أي مكان في اللوحة */
     let aim = null, arrow = null;
     const MAXPULL = 150;
-    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / SC, y: (e.clientY - r.top) / SC }; };
     const pullOf = () => {
       let px = aim.sx - aim.x, py = aim.sy - aim.y;
       const len = Math.hypot(px, py);
@@ -123,7 +126,7 @@ Play.register({
 
     function hitTarget(t) {
       const r = cv.getBoundingClientRect();
-      const screen = { x: r.left + t.x, y: r.top + t.y };
+      const screen = { x: r.left + t.x * SC, y: r.top + t.y * SC };
       t.stuck.push({ dx: arrow.x - t.x, dy: arrow.y - t.y, a: Math.atan2(arrow.vy, arrow.vx) });
       arrow = null;
       if (t.ok) {
