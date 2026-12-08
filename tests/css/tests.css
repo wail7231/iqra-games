@@ -2351,3 +2351,5 @@ body { background: var(--pattern), radial-gradient(120% 80% at 100% 0%, rgba(201
 .dark .round-head.k3-qover .round-sub { color: #CDB48C; }
 /* في ملء الشاشة يكبر عنوان السؤال مع اللعبة (بحد أقصى) بدل أن يبقى صغيرًا فوقها */
 .is-fs #board > .round-head:not(.k3-qover) { zoom: min(var(--fs-zoom, 1), 1.6) !important; }
+.is-fs .round-head.k3-qover { padding: 10px 28px 12px; }
+.is-fs .round-head.k3-qover .round-q { font-size: clamp(20px, 1.9vw, 32px) !important; }
