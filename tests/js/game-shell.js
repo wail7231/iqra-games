@@ -553,6 +553,9 @@ init();
     B.style.setProperty('--fs-zoom', z.toFixed(3));
     /* النص قد يلتف بعد التكبير فيطول: نصحّح مرتين */
     for (let i = 0; i < 2; i++) { const h = box(); if (h > avail) { z = Math.max(1, z * avail / h * .97); B.style.setProperty('--fs-zoom', z.toFixed(3)); } }
+    /* ولا يخرج شيء عن عرض الشاشة: إن فاض محتوى عن عرضه نصغّر حتى يتسع */
+    const wide = () => [...B.children].some(c => { const cs = getComputedStyle(c); if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') return false; const r = c.getBoundingClientRect(), br = B.getBoundingClientRect(); return c.scrollWidth > c.clientWidth + 2 || r.left < br.left - 1 || r.right > br.right + 1; });
+    for (let i = 0; i < 12 && z > 1 && wide(); i++) { z = Math.max(1, z * .92); B.style.setProperty('--fs-zoom', z.toFixed(3)); }
   }
   const later = () => { if (!raf) raf = requestAnimationFrame(() => requestAnimationFrame(fit)); };
   new MutationObserver(later).observe(B, { childList: true });
