@@ -20,7 +20,9 @@ function runH(x, w) {
   return h;
 }
 const RUN_MAX = 52;           // أقصى سرعة للجري
-const RUN_BOOST = 74;         // سرعة الدفعة
+const RUN_BOOST = 74;
+const MAN_S = .8;             // حجم البطل: قصير كأبطال ألعاب الجري، فيبقى الطريق أمامه واضحًا
+const MAN_K = MAN_S / 1.15;         // سرعة الدفعة
 
 /* ---------- الطبيعة: كل واحدة بسمائها وأرضها وأشجارها وما يتطاير فيها ---------- */
 const RUN_BIOMES = [
@@ -65,7 +67,7 @@ function runScene() {
   S.q = null; S.collected = []; S.need = 1; S.missed = false; S.answered = false;
   const items = [], decos = [], shots = [], orbs = [], parts = [], ghosts = [];
   S.items = () => items; S.fire = () => fire(); S.jump = () => jump();
-  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null;
+  let world, sky, groundMat, groundTex, groundGeo, man, legsBlur, shadow, lines = [], lineG, petals, biome, nextBiome = 0, biomeAt = 0, scarf = null, shield = null;
   const gc1 = new THREE.Color(), gc2 = new THREE.Color();
   /* ارتفاع الأرض عند نقطة في المشهد (z سالب = أمام البطل) */
   const gy = (x, z) => runH(x, P.dist - z);
@@ -148,10 +150,192 @@ function runScene() {
     root.userData.J = J;
     return root;
   }
+  /* ---------- البطل: عدّاء ممتلئ قصير بلا وجه — غطاء رأس فيروزي بذيل، وشاح أحمر، قفازان وحذاء أبيض كبير.
+     نفس مفاصل رجل العصا (فتعمل عليه كل الحركات)، وكرة يتكوّر فيها عند القفز ---------- */
+  const HERO_HIP = .8;            // ارتفاع الورك (الساقان أقصر من رجل العصا)
+  /* نعل الحذاء بشكل القدم الحقيقي: كعب مستدير، تقوّس داخلي عند منتصف القدم، مقدّمة أعرض، وطرف مستدير ينحني للأعلى.
+     s = 1 للقدم اليمنى، -1 لليسرى (التقوّس دائمًا من جهة الداخل) */
+  function soleGeo(s) {
+    return G('hsole' + s, () => {
+      const X = x => x * s, sh = new THREE.Shape();
+      sh.moveTo(0, -.13);
+      sh.bezierCurveTo(X(.09), -.13, X(.1), -.06, X(.085), 0);
+      sh.bezierCurveTo(X(.075), .06, X(.112), .12, X(.112), .18);
+      sh.bezierCurveTo(X(.112), .26, X(.05), .305, 0, .305);
+      sh.bezierCurveTo(X(-.06), .305, X(-.1), .25, X(-.1), .18);
+      sh.bezierCurveTo(X(-.1), .11, X(-.052), .07, X(-.058), 0);
+      sh.bezierCurveTo(X(-.064), -.07, X(-.08), -.13, 0, -.13);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: .045, bevelEnabled: true, bevelThickness: .014, bevelSize: .014, bevelSegments: 3, curveSegments: 18 });
+      g.rotateX(-Math.PI / 2);
+      /* انحناء المقدّمة والكعب للأعلى (كما في أحذية الجري) */
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const z = p.getZ(i);
+        let y = p.getY(i);
+        if (z < -.17) y += Math.pow((-.17 - z) / .14, 2) * .06;
+        if (z > .07) y += Math.pow((z - .07) / .07, 2) * .018;
+        p.setY(i, y);
+      }
+      g.computeVertexNormals();
+      return g;
+    });
+  }
+  function hero(material) {
+    const P3 = (c, sh) => material || new THREE.MeshPhongMaterial({ color: c, shininess: sh || 40, specular: new THREE.Color('#3A4450') });
+    const suit = P3('#18A999', 30), dark = P3('#26303D', 60), white = P3('#F4F4EE', 20), stripe = P3('#0E7D71', 25);
+    const capsule = (len, r1, r2) => G('hcap' + len + r1 + r2, () => {
+      const pts = [];
+      for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.sin(a) * r2, -len - Math.cos(a) * r2 * .9 + r2 * .9)); }
+      for (let i = 0; i <= 6; i++) { const a = Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.sin(a) * r1, -Math.cos(a) * r1 * .9)); }
+      pts.sort((p, q) => p.y - q.y);
+      return new THREE.LatheGeometry(pts, 16);
+    });
+    const limb = (len, r1, r2, m) => new THREE.Mesh(capsule(len, r1, r2), m);
+    const sph = (r, m, key) => new THREE.Mesh(G('hs' + (key || r), () => new THREE.SphereGeometry(r, 20, 14)), m);
+    const root = new THREE.Group(), hips = new THREE.Group(), spine = new THREE.Group();
+    hips.position.y = HERO_HIP; root.add(hips); hips.add(spine);
+    /* جذع ممتلئ قصير، وحزام داكن */
+    const torso = new THREE.Mesh(G('htorso', () => new THREE.LatheGeometry(
+      [[0, -.08], [.15, -.06], [.19, .04], [.2, .18], [.215, .32], [.2, .42], [.14, .5], [0, .52]].map(([r, y]) => new THREE.Vector2(r, y)), 20)), suit);
+    torso.scale.z = .82; spine.add(torso);
+    const belt = new THREE.Mesh(G('hbelt', () => new THREE.TorusGeometry(.19, .035, 8, 24)), dark); belt.rotation.x = Math.PI / 2; belt.scale.y = .82; belt.position.y = .02; spine.add(belt);
+    const zip = new THREE.Mesh(G('hzip', () => new THREE.BoxGeometry(.03, .34, .02)), stripe); zip.position.set(0, .22, -.175); spine.add(zip);
+    /* الرأس: كرة داكنة ملساء (بلا وجه)، وغطاء فيروزي يلفّها من الخلف وله ذيل يطير */
+    const neck = new THREE.Group(); neck.position.y = .5; spine.add(neck);
+    const head = sph(.25, dark, 'head'); head.position.set(0, .24, -.02); head.scale.set(1, 1.02, 1); neck.add(head);
+    const hood = new THREE.Mesh(G('hhood', () => new THREE.SphereGeometry(.275, 22, 16, 0, Math.PI * 2, 0, 2.0)), suit);
+    hood.position.set(0, .25, .02); hood.rotation.x = 1.25; neck.add(hood);
+    const rim = new THREE.Mesh(G('hrim', () => new THREE.TorusGeometry(.235, .03, 8, 28)), stripe); rim.position.set(0, .27, -.13); rim.rotation.x = -.35; neck.add(rim);
+    const tail = new THREE.Mesh(G('htail', () => new THREE.ConeGeometry(.12, .42, 14)), suit); tail.position.set(0, .36, .3); tail.rotation.x = 1.9; tail.scale.z = .55; neck.add(tail);
+    /* الوشاح الأحمر حول الرقبة */
+    const sm = material || new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 35, specular: new THREE.Color('#5A1010') });
+    const wrap1 = new THREE.Mesh(G('hscw1', () => new THREE.TorusGeometry(.13, .05, 8, 22)), sm); wrap1.rotation.x = Math.PI / 2; wrap1.position.y = .03; neck.add(wrap1);
+    const wrap2 = new THREE.Mesh(G('hscw2', () => new THREE.TorusGeometry(.145, .045, 8, 22)), sm); wrap2.rotation.set(Math.PI / 2 - .25, 0, 0); wrap2.position.set(0, -.03, .005); neck.add(wrap2);
+    const knot = new THREE.Mesh(G('hsck', () => new THREE.SphereGeometry(.07, 10, 8)), sm); knot.scale.set(1.1, .8, .8); knot.position.set(0, 0, .16); neck.add(knot);
+    const J = { root, hips, spine, neck, knot, head, hOff: 0 };
+    for (const s of [-1, 1]) {
+      const side = s < 0 ? 'L' : 'R';
+      /* ذراع قصيرة ممتلئة وقفاز أبيض بكفّة فيروزية */
+      const sh = new THREE.Group(); sh.position.set(s * .225, .42, 0); spine.add(sh);
+      sh.add(sph(.075, suit, 'shp'));
+      sh.add(limb(.22, .065, .055, dark));
+      const el = new THREE.Group(); el.position.y = -.22; sh.add(el);
+      el.add(limb(.2, .055, .05, dark));
+      const cuff = new THREE.Mesh(G('hcuff', () => new THREE.CylinderGeometry(.07, .062, .06, 14)), suit); cuff.position.y = -.2; el.add(cuff);
+      const glove = sph(.085, white, 'glove'); glove.scale.set(.95, 1.1, .95); glove.position.y = -.27; el.add(glove);
+      /* ساق قصيرة وحذاء رياضي كبير */
+      const hp = new THREE.Group(); hp.position.set(s * .1, 0, 0); hips.add(hp);
+      hp.add(limb(.34, .085, .07, dark));
+      const kn = new THREE.Group(); kn.position.y = -.34; hp.add(kn);
+      kn.add(limb(.32, .07, .06, dark));
+      const sock = new THREE.Mesh(G('hsock', () => new THREE.CylinderGeometry(.075, .07, .07, 14)), suit); sock.position.y = -.31; kn.add(sock);
+      const an = new THREE.Group(); an.position.y = -.33; kn.add(an);
+      const shoe = sph(.12, white, 'shoe'); shoe.scale.set(.95, .7, 1.75); shoe.position.set(0, -.04, -.08); an.add(shoe);
+      const sole = new THREE.Mesh(soleGeo(s), stripe); sole.position.set(0, -.15, 0); an.add(sole);
+      /* وسادتا المشي تحت النعل: عند مقدّمة القدم وعند الكعب */
+      const padG = G('hpad', () => new THREE.CylinderGeometry(1, 1, .014, 18));
+      const ballPad = new THREE.Mesh(padG, dark); ballPad.scale.set(.075, 1, .085); ballPad.position.set(s * .005, -.163, -.17); an.add(ballPad);
+      const heelPad = new THREE.Mesh(padG, dark); heelPad.scale.set(.06, 1, .06); heelPad.position.set(0, -.161, .06); an.add(heelPad);
+      /* كعب مقوّى من الخلف */
+      const counter = new THREE.Mesh(G('hcounter', () => new THREE.SphereGeometry(.09, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2)), stripe); counter.rotation.x = Math.PI / 2; counter.scale.set(1, .6, .8); counter.position.set(0, -.06, .07); an.add(counter);
+      const strap = new THREE.Mesh(G('hstrap', () => new THREE.TorusGeometry(.1, .025, 6, 18, Math.PI)), stripe); strap.position.set(0, -.02, -.12); strap.rotation.y = Math.PI / 2; an.add(strap);
+      Object.assign(J, { ['sh' + side]: sh, ['el' + side]: el, ['hp' + side]: hp, ['kn' + side]: kn, ['an' + side]: an });
+    }
+    J.hOff = HERO_HIP - 1;
+    /* كرة التكوّر عند القفز: فيروزية بخطوط داكنة وشريط أبيض (الحذاء)، تدور بسرعة */
+    const ball = new THREE.Group(); ball.position.y = .5; ball.visible = false; root.add(ball);
+    ball.add(sph(.5, suit, 'ball'));
+    const bandA = new THREE.Mesh(G('hband', () => new THREE.TorusGeometry(.5, .04, 8, 36)), stripe); bandA.rotation.y = Math.PI / 2; ball.add(bandA);
+    const bandB = new THREE.Mesh(G('hband2', () => new THREE.TorusGeometry(.47, .055, 8, 36, Math.PI * .9)), white); bandB.rotation.set(0, Math.PI / 2, 2.1); ball.add(bandB);
+    const bandC = bandA.clone(); bandC.rotation.set(0, Math.PI / 2, 0); bandC.scale.setScalar(.75); bandC.position.x = .33; ball.add(bandC);
+    const bandD = bandC.clone(); bandD.position.x = -.33; ball.add(bandD);
+    J.ball = ball;
+    /* المظلّة: ذيل غطاء الرأس ينفتح مظلّة فيروزية صغيرة عند الهبوط البطيء، يمسك البطل حبالها فوق رأسه */
+    const chute = new THREE.Group(); chute.position.y = 2.25; chute.visible = false; root.add(chute);
+    const dome = new THREE.Mesh(G('hdome', () => new THREE.SphereGeometry(.72, 24, 12, 0, Math.PI * 2, 0, 1.25)), material || new THREE.MeshPhongMaterial({ color: '#18A999', shininess: 30, side: THREE.DoubleSide }));
+    dome.position.y = .1; dome.scale.y = .62; chute.add(dome);
+    for (let i = 0; i < 8; i += 2) {
+      const a = i / 8 * Math.PI * 2;
+      const gore = new THREE.Mesh(G('hgore', () => new THREE.SphereGeometry(.725, 6, 12, 0, Math.PI / 4, 0, 1.25)), material || new THREE.MeshPhongMaterial({ color: '#F4F4EE', shininess: 20, side: THREE.DoubleSide }));
+      gore.rotation.y = a; gore.position.y = .1; gore.scale.y = .62; chute.add(gore);
+    }
+    const cordM = material || new THREE.MeshBasicMaterial({ color: '#26303D' });
+    for (let i = 0; i < 4; i++) {
+      const a = (i + .5) / 4 * Math.PI * 2, top = new THREE.Vector3(Math.cos(a) * .66, .38, Math.sin(a) * .66), bot = new THREE.Vector3(Math.cos(a) * .12, -.5, Math.sin(a) * .06);
+      const cord = new THREE.Mesh(G('hcord', () => new THREE.CylinderGeometry(.008, .008, 1, 4)), cordM);
+      cord.position.copy(top).add(bot).multiplyScalar(.5); cord.scale.y = top.distanceTo(bot);
+      cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize()); chute.add(cord);
+    }
+    J.chute = chute;
+    root.userData.J = J;
+    return root;
+  }
+
   /* ذيلا الوشاح: سلسلة نقاط تسحبها الريح وتجرّها الجاذبية، ويُبنى منها شريط قماش */
+  /* ---------- اختراق حاجز الصوت: قبّة ضوء زرقاء بيضاء أمام البطل، ولمعة في رأسها، وحلقات هواء تنضغط وترتدّ للخلف — مع الدفعة والسرعة القصوى ---------- */
+  function makeShield() {
+    const g = new THREE.Group();
+    const u = { t: { value: 0 }, op: { value: 0 }, c1: { value: new THREE.Color('#2A7BFF') }, c2: { value: new THREE.Color('#FFFFFF') } };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float t; uniform float op; uniform vec3 c1; uniform vec3 c2; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
+        'void main(){ float tip = smoothstep(0.42, 1.0, vP.y);' +
+        ' float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);' +
+        ' float a = atan(vP.z, vP.x);' +
+        ' float st = pow(0.5 + 0.5 * sin(a * 13.0 + sin(t * 3.0 + a * 2.0) * 1.5), 5.0);' +
+        ' float flow = 0.5 + 0.5 * sin(vP.y * 22.0 + t * 48.0);' +
+        ' vec3 col = mix(c1, c2, clamp(tip * tip * tip + st * flow * 0.6, 0.0, 1.0));' +
+        ' float alpha = (pow(tip, 1.3) * 1.25 + st * flow * 0.8 * tip + f * 0.45 * tip) * op;' +
+        ' gl_FragColor = vec4(col, alpha); }',
+    });
+    /* قبّة مفتوحة للخلف، رأسها يشير إلى الأمام (-z) */
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 18, 0, Math.PI * 2, 0, 1.15), mat);
+    cap.rotation.x = -Math.PI / 2; g.add(cap);
+    /* لمعة بيضاء في رأس القبّة تواجه الكاميرا دائمًا */
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const cx = cv.getContext('2d'), gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(200,240,255,.85)'); gr.addColorStop(.6, 'rgba(70,150,255,.3)'); gr.addColorStop(1, 'rgba(40,110,255,0)');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+    const flareM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const flare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flareM); g.add(flare);
+    /* حلقات الهواء المضغوط */
+    const rings = [0, 1, 2].map(i => {
+      const m = new THREE.MeshBasicMaterial({ color: i === 1 ? '#FFFFFF' : '#9FD8FF', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 56), m); g.add(r);
+      return { r, m, off: i / 3 };
+    });
+    g.visible = false;
+    return { g, u, cap, flare, flareM, rings, k: 0 };
+  }
+  function updateShield(dt, v) {
+    const want = P.boost > 0 ? 1 : v > RUN_MAX - 3 ? .55 : 0;
+    shield.k += (want - shield.k) * Math.min(1, dt * (want > shield.k ? 8 : 3));
+    const k = shield.k, on = k > .02;
+    shield.g.visible = on;
+    if (!on) return;
+    const s = Math.max(.7, MAN_S / 1.15), fl = 1 + Math.sin(S.t * 29) * .05 + Math.random() * .04;
+    shield.u.t.value += dt;
+    shield.u.op.value = k * fl;
+    shield.g.position.set(P.x, manY + 1.15 * MAN_S, 0);
+    shield.g.rotation.set(man.rotation.x * .5, man.rotation.y * .5, man.rotation.z);
+    shield.cap.scale.set(1.35 * s, 1.75 * s * (.8 + .2 * k), 1.55 * s);   // x عرض، y عمق إلى الأمام، z ارتفاع
+    shield.cap.position.z = .25 * s;
+    shield.flare.position.set(0, -.1 * s, -1.45 * s);
+    shield.flare.quaternion.copy(camera.quaternion);
+    shield.flare.scale.setScalar(3.2 * s * fl * (.7 + .3 * k));
+    shield.flareM.opacity = Math.min(1, k * 1.2);
+    shield.rings.forEach(o => {
+      const p = (S.t * 2.2 + o.off) % 1;
+      o.r.position.set(0, -.05 * s, (-1.5 + p * 2.6) * s);
+      o.r.scale.setScalar((.55 + p * 1.6) * s);
+      o.m.opacity = k * (1 - p) * (1 - p) * .9;
+    });
+  }
+
   function makeScarf() {
     const mat = new THREE.MeshPhongMaterial({ color: '#D62828', shininess: 25, side: THREE.DoubleSide });
-    const tails = [{ n: 12, seg: .14, w: .15, ph: 0, dx: .035 }, { n: 9, seg: .13, w: .12, ph: 1.9, dx: -.035 }].map(o => {
+    const tails = [{ n: 12, seg: .14 * MAN_K, w: .15 * MAN_K, ph: 0, dx: .035 * MAN_K }, { n: 9, seg: .13 * MAN_K, w: .12 * MAN_K, ph: 1.9, dx: -.035 * MAN_K }].map(o => {
       const pts = Array.from({ length: o.n }, () => new THREE.Vector3()), old = pts.map(p => p.clone());
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(o.n * 6), 3));
@@ -216,7 +400,7 @@ function runScene() {
   function pose(J, t) {
     const v = P.v, run = Math.min(1, v / 30), sprint = Math.max(0, Math.min(1, (v - 30) / 25));
     const air = P.y > .05 || P.vy > 0, side = P.side, aside = Math.abs(side);
-    J.hips.rotation.z = 0; J.spine.rotation.z = 0; J.neck.rotation.y = 0; J.neck.rotation.z = 0; J.spine.rotation.y = 0;
+    J.hips.rotation.z = 0; J.spine.rotation.z = 0; J.spine.scale.y = 1; J.neck.rotation.y = 0; J.neck.rotation.z = 0; J.spine.rotation.y = 0;
     for (const s of ['L', 'R']) { J['hp' + s].rotation.z = 0; J['hp' + s].rotation.y = 0; }
     if (air) {
       const k = P.glide ? 1 : 0;
@@ -262,7 +446,7 @@ function runScene() {
     const leg = (s, off) => {
       const ph = p + off, sw = Math.sin(ph);
       J['hp' + s].rotation.x = sw * A + sprint * .15;
-      J['kn' + s].rotation.x = -(.25 + (1 - Math.sin(ph + .9)) * .5 * (.6 + A * .9));
+      J['kn' + s].rotation.x = -(.3 + (1 - Math.sin(ph + .9)) * .62 * (.7 + A));
       J['an' + s].rotation.x = Math.max(-.4, Math.cos(ph) * .45);
     };
     leg('L', 0); leg('R', Math.PI);
@@ -272,17 +456,24 @@ function runScene() {
       J['el' + s].rotation.x = .9 + run * .5 + Math.max(0, sw) * .3;
     };
     arm('L', 0); arm('R', Math.PI);
+    /* من نصف السرعة: الذراعان تنسحبان للخلف ممدودتين كأبطال الجري */
+    const back = Math.max(0, Math.min(1, (v - RUN_MAX * .5 + 7) / 7));
+    if (back > 0) for (const s of ['L', 'R']) {
+      const sh = J['sh' + s].rotation, el = J['el' + s].rotation, w = back;
+      sh.x += (-1.3 + Math.sin(p * 2 + (s === 'L' ? 0 : 1)) * .07 - sh.x) * w; el.x += (.12 - el.x) * w; sh.z += (s === 'L' ? -1 : 1) * w * .12;
+    }
     J.spine.rotation.x = -(.12 + run * .2 + sprint * .22);
-    J.spine.rotation.y = Math.sin(p) * .12 * run;
-    J.neck.rotation.x = .1 + sprint * .2;
-    J.hips.position.y = .98 - run * .05 + Math.abs(Math.cos(p)) * .07 * (run + .3);
+    J.spine.rotation.y = Math.sin(p) * .2 * run;
+    J.neck.rotation.x = .1 + sprint * .2 + Math.sin(p * 2) * .05 * run;
+    J.hips.position.y = .98 - run * .05 + Math.abs(Math.cos(p)) * .11 * (run + .3);
+    J.spine.scale.y = 1 + Math.cos(p * 2) * .035 * run;
     /* تأرجح الوركين وثبات الرأس */
     J.hips.rotation.z = Math.sin(p) * .07 * (run + .2);
     J.spine.rotation.z = -Math.sin(p) * .05 * (run + .2);
     J.neck.rotation.x -= Math.abs(Math.cos(p)) * .06 * run;
     /* الانعطاف: ميلان نحو الداخل، والرأس ينظر للجهة، والذراع الخارجية تنفرج للتوازن */
     J.spine.rotation.z += -side * .22;
-    J.neck.rotation.y = -side * .4; J.neck.rotation.z = side * .12;
+    J.neck.rotation.y = -side * .4 - J.spine.rotation.y * .8; J.neck.rotation.z = side * .12;
     J.hpL.rotation.z = J.hpR.rotation.z = side * .1;
     J[side > 0 ? 'shL' : 'shR'].rotation.z += (side > 0 ? -1 : 1) * aside * .5;
     /* التسارع يميل الجسم للأمام */
@@ -312,6 +503,53 @@ function runScene() {
     J.anL.rotation.x += k * .35; J.anR.rotation.x += k * .35;
     J.spine.rotation.x -= k * .28;
     J.shL.rotation.z -= k * .3; J.shR.rotation.z += k * .3;
+  }
+
+  /* التكوّر مع القفز: ينكمش الجسم (ركبتان للصدر وذراعان للداخل) ثم يصير كرة تدور، وينفرد قبيل الهبوط */
+  let rollK = 0, chuteK = 0;
+  function rollPose(J, dt, v) {
+    J.hips.position.y += J.hOff || 0;
+    if (!J.ball) return;
+    /* المظلّة: تنفتح بارتداد صغير وتتأرجح، والبطل يمسك حبالها وساقاه متلاصقتان تتأرجحان */
+    if (J.chute) {
+      const gl = P.glide && P.y > .05;
+      chuteK += ((gl ? 1 : 0) - chuteK) * Math.min(1, dt * (gl ? 7 : 12));
+      J.chute.visible = chuteK > .03;
+      if (J.chute.visible) {
+        const pop = chuteK < 1 ? 1 + Math.sin(chuteK * Math.PI) * .25 : 1, sway = Math.sin(S.t * 2.6) * .12;
+        J.chute.scale.set(chuteK * pop, chuteK, chuteK * pop);
+        J.chute.rotation.set(sway * .4, S.t * .6, sway);
+      }
+      if (gl) {
+        const w = Math.sin(S.t * 2.6);
+        J.shL.rotation.set(-2.85, 0, -.22 + w * .05); J.shR.rotation.set(-2.85, 0, .22 + w * .05);
+        J.elL.rotation.x = J.elR.rotation.x = .25;
+        J.spine.rotation.x = -.05; J.spine.rotation.z = -w * .06; J.neck.rotation.x = -.15;
+        J.hpL.rotation.set(.12 + w * .12, 0, .04); J.hpR.rotation.set(.12 + w * .12, 0, -.04);
+        J.knL.rotation.x = -.35 - Math.max(0, w) * .2; J.knR.rotation.x = -.35 - Math.max(0, -w) * .2;
+        J.anL.rotation.x = J.anR.rotation.x = .35;
+        J.hips.rotation.z = w * .08;
+      }
+    }
+    const want = (P.y > .15 || P.vy > 2) && !P.glide ? 1 : 0;
+    rollK += (want - rollK) * Math.min(1, dt * (want ? 13 : 9));
+    const rolled = rollK > .55;
+    J.hips.visible = !rolled; J.ball.visible = rolled;
+    if (rolled) {
+      J.ball.rotation.x -= dt * (17 + v * .25);
+      const s = .75 + .25 * rollK;
+      J.ball.scale.set(s * (1 + (1 - rollK) * .15), s * (1 - (1 - rollK) * .15), s);
+      return;
+    }
+    if (rollK > .02) {
+      const k = rollK / .55;
+      J.spine.rotation.x -= k * .7; J.neck.rotation.x += k * .4;
+      J.hpL.rotation.x += k * 1.3; J.hpR.rotation.x += k * 1.3;
+      J.knL.rotation.x -= k * 1.6; J.knR.rotation.x -= k * 1.6;
+      J.shL.rotation.x -= k * .9; J.shR.rotation.x -= k * .9;
+      J.elL.rotation.x += k * .8; J.elR.rotation.x += k * .8;
+      J.hips.position.y += k * .2;
+    }
   }
 
   /* ---------- الطبيعة ---------- */
@@ -603,16 +841,17 @@ function runScene() {
     }
 
     /* البطل */
-    man = stickman(); man.scale.setScalar(1.15); world.add(man);
+    man = hero(); man.scale.setScalar(MAN_S); world.add(man);
+    shield = makeShield(); world.add(shield.g);
     shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; world.add(shadow);
     /* دائرة ضبابية حول الساقين عند السرعة الجنونية (كدوّامة الأقدام) */
-    legsBlur = new THREE.Mesh(new THREE.RingGeometry(.15, .62, 32), new THREE.MeshBasicMaterial({ color: '#202028', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    legsBlur = new THREE.Mesh(new THREE.RingGeometry(.15 * MAN_K, .62 * MAN_K, 32), new THREE.MeshBasicMaterial({ color: '#202028', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
     legsBlur.rotation.y = Math.PI / 2; world.add(legsBlur);
     /* صور متلاشية خلف البطل */
     for (let i = 0; i < 6; i++) {
       const gm = new THREE.MeshBasicMaterial({ color: '#4FC3F7', transparent: true, opacity: 0, depthWrite: false });
-      const gh = stickman(gm); gh.visible = false; world.add(gh);
+      const gh = hero(gm); gh.visible = false; world.add(gh);
       ghosts.push({ g: gh, m: gm, life: 0, nodes: [] });
     }
     ghosts.forEach(gh => gh.g.traverse(n => gh.nodes.push(n)));
@@ -784,7 +1023,7 @@ function runScene() {
     P.fireCd = .2;
     const m = sprite('#7DF9FF', .9, 1, true);
     const core = sprite('#FFFFFF', .4, 1, true); m.add(core);
-    m.position.set(P.x + .25, manY + 1.45, -.5);
+    m.position.set(P.x + .25 * MAN_K, manY + 1.26 * MAN_S, -.5);
     world.add(m);
     shots.push({ m, vx: 0, vy: 0, life: 1.4 });
     FX.play('shoot');
@@ -932,20 +1171,22 @@ function runScene() {
       man.rotation.y = -P.side * (.12 + Math.min(1, P.v / 30) * .18);
       man.rotation.x += (-slope * .5 * (P.y < .05 ? 1 : 0) - man.rotation.x) * Math.min(1, dt * 6);
       pose(man.userData.J, S.t);
+      rollPose(man.userData.J, dt, v);
       man.userData.J.hips.rotation.x = P.flip > 0 ? -(1 - P.flip) * Math.PI * 2 : 0;
       updateScarf(dt, S.t);
       if (P.brake > .4 && P.v > 6 && Math.random() < .6) puff(P.x + K3.rnd(-.25, .25), .08, -.2, B().ground2, .9);
       man.visible = !(P.hitFlash > 0 && Math.floor(S.t * 20) % 2);
-      shadow.position.set(P.x, g0 + .06, 0); shadow.scale.setScalar(1 - Math.min(.7, P.y / 8));
+      shadow.position.set(P.x, g0 + .06, 0); shadow.scale.setScalar(MAN_K * (1 - Math.min(.7, P.y / 8)));
+      updateShield(dt, v);
       const blur = Math.max(0, Math.min(.55, (v - 38) / 30)) * (P.y < .05 ? 1 : 0);
-      legsBlur.material.opacity = blur; legsBlur.position.set(P.x, manY + .52, 0); legsBlur.rotation.x += dt * 30;
+      legsBlur.material.opacity = blur; legsBlur.position.set(P.x, manY + .52 * MAN_K, 0); legsBlur.rotation.x += dt * 30;
       /* صور متلاشية عند السرعة العالية أو الدفعة */
       ghostT -= dt;
       if ((v > 44 || P.boost > 0) && ghostT <= 0) {
         ghostT = .045;
         const gh = ghosts.reduce((a, b) => (a.life < b.life ? a : b));
         gh.life = 1; gh.g.visible = true;
-        gh.nodes.forEach((n, i) => { const s = S.manNodes[i]; n.position.copy(s.position); n.rotation.copy(s.rotation); n.scale.copy(s.scale); });
+        gh.nodes.forEach((n, i) => { const s = S.manNodes[i]; n.position.copy(s.position); n.rotation.copy(s.rotation); n.scale.copy(s.scale); n.visible = s.visible; });
         gh.m.color.set(P.boost > 0 ? '#7DF9FF' : '#30303A');
       }
       ghosts.forEach(gh => { if (gh.life <= 0) { gh.g.visible = false; return; } gh.life -= dt * 6; gh.g.position.z += v * dt * .5; gh.m.opacity = Math.max(0, gh.life) * .2; });
@@ -1073,12 +1314,12 @@ function runScene() {
     /* الكاميرا: تتبع البطل، تتسع زاويتها مع السرعة، وترتجف قليلًا عند السرعة القصوى والانفجارات */
     shake = Math.max(0, shake - dt * 1.5);
     const sp = Math.max(0, (v - 40) / 40) * .06 + shake * .25;
-    camera.fov += ((62 + Math.min(26, v * .4) + (P.boost > 0 ? 6 : 0)) - camera.fov) * Math.min(1, dt * 3);
+    camera.fov += ((60 + Math.min(16, v * .25) + (P.boost > 0 ? 5 : 0)) - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
     camera.position.x += (P.x * .8 - camera.position.x) * Math.min(1, dt * 5) + K3.rnd(-sp, sp);
-    camera.position.z = 5.6 - Math.min(1.2, v * .02);
+    camera.position.z = 5.1 - Math.min(.8, v * .014);
     const gBase = Math.max(runH(P.x, P.dist), runH(camera.position.x, P.dist - camera.position.z) + .4);
-    camY += (gBase + 2.8 + P.y * .55 - camY) * Math.min(1, dt * 4);
+    camY += (gBase + 2.9 + P.y * .55 - camY) * Math.min(1, dt * 4);
     camera.position.y = camY + K3.rnd(-sp, sp);
     const ahead = runH(P.x, P.dist + 22);
     camera.lookAt(camera.position.x * .85, (manY - P.y * .6) * .55 + ahead * .45 + 1.5, -14);
