@@ -6,7 +6,7 @@ window.__GAMES_INDEX__ = [
   "name": "الاخلاص",
   "desc": "",
   "count": 3,
-  "updated": 1796685865108
+  "updated": 1797087144535
  },
  {
   "id": "gmwuorx0wsju",
