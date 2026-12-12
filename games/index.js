@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxksldtqbo3",
+  "type": "runner3d",
+  "name": "Tamween",
+  "desc": "",
+  "count": 2,
+  "updated": 1797102972289
+ },
+ {
   "id": "gmxdik2hw78v",
   "type": "runner3d",
   "name": "الاخلاص",
