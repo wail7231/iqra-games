@@ -12,9 +12,9 @@ window.__GAME__ = {
   {
    "q": "Chose the surahs we took so far",
    "correct": [
-    "Correct1",
-    "correcct2",
-    "correct3"
+    "Alnas",
+    "Almasad",
+    "Alhomaza"
    ],
    "wrong": [
     "Alshams",
@@ -25,5 +25,5 @@ window.__GAME__ = {
   }
  ],
  "created": 1795298437909,
- "updated": 1795367247774
+ "updated": 1797168303596
 };

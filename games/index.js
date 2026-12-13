@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwqyc4d1opk",
+  "type": "arena3d",
+  "name": "تفسير",
+  "desc": "",
+  "count": 1,
+  "updated": 1797168303596
+ },
+ {
   "id": "gmxksldtqbo3",
   "type": "runner3d",
   "name": "Tamween",
@@ -231,14 +239,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 1,
   "updated": 1795463513979
- },
- {
-  "id": "gmwqyc4d1opk",
-  "type": "arena3d",
-  "name": "تفسير",
-  "desc": "",
-  "count": 1,
-  "updated": 1795367247774
  },
  {
   "id": "gmwlda9bg126",
