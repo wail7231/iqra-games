@@ -6,7 +6,7 @@ window.__GAMES_INDEX__ = [
   "name": "Tamween",
   "desc": "",
   "count": 2,
-  "updated": 1797103320262
+  "updated": 1797168130374
  },
  {
   "id": "gmxdik2hw78v",

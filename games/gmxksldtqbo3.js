@@ -10,7 +10,7 @@ window.__GAME__ = {
  },
  "questions": [
   {
-   "q": "Chose tanween alafth",
+   "q": "Chose tanween alfath",
    "correct": [
     "علماً",
     "قولاً",
@@ -39,5 +39,5 @@ window.__GAME__ = {
   }
  ],
  "created": 1797102777662,
- "updated": 1797103320262
+ "updated": 1797168130374
 };
