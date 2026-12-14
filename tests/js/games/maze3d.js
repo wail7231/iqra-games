@@ -27,9 +27,9 @@ function maze3dScene() {
   const world = new THREE.Group();
   scene.add(world);
   let M = null, hero, shadow;
-  const P = S.P = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, knock: null, push: null, fireCd: 0 };
+  const P = S.P = { x: 0, z: 0, vx: 0, vz: 0, yaw: 0, knock: null, push: null, fireCd: 0, lock: 0, turnAt: -9, oldYaw: 0 };
   const shots = [], fx = [];
-  let shake = 0;
+  let shake = 0, aimEl = null;
   mz3Styles();
   S.fire = () => fire();
   const joy = { x: 0, z: 0, o: null };
@@ -44,7 +44,14 @@ function maze3dScene() {
     hero = K3.player();
     hero.scale.setScalar(1.25);
     shadow = K3.blob(.6, .3);
-    scene.add(hero, shadow);
+    /* سهم على الأرض أمام البطل يبيّن جهة التصويب */
+    const sh = new THREE.Shape(); sh.moveTo(0, .42); sh.lineTo(.36, -.14); sh.lineTo(0, .04); sh.lineTo(-.36, -.14); sh.closePath();
+    const tip = new THREE.Mesh(new THREE.ShapeGeometry(sh), K3.glow('#FFFFFF', { transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }));
+    const rim = new THREE.Mesh(tip.geometry, K3.glow(th.accent, { transparent: true, opacity: .95, side: THREE.DoubleSide, depthWrite: false })); rim.scale.setScalar(1.42); rim.position.set(0, -.04, -.005);
+    if (aimEl) scene.remove(aimEl);
+    const arrow = new THREE.Group(); arrow.add(rim, tip); arrow.rotation.x = -Math.PI / 2; arrow.position.set(0, .05, -1.05);
+    aimEl = new THREE.Group(); aimEl.add(arrow);
+    scene.add(hero, shadow, aimEl);
     if (M) draw();
   };
 
@@ -247,24 +254,61 @@ function maze3dScene() {
   function fire() {
     if (!S.started || !M || P.fireCd > 0 || S.answered || Play.finished) return;
     P.fireCd = .3;
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: K3.dotTex(), color: '#7DF9FF', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    m.scale.set(.7, .7, 1);
-    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: K3.dotTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); core.scale.set(.45, .45, 1); m.add(core);
+    const m = orb();
     let dx = -Math.sin(P.yaw), dz = -Math.cos(P.yaw);
     let best = null, bd = 9;
     (M.mons || []).forEach(o => { if (o.stun > 0) return; const [x, z] = monPos(o), vx = x - P.x, vz = z - P.z, d = Math.hypot(vx, vz); if (d < bd && (vx * dx + vz * dz) / d > .75) { bd = d; best = [vx / d, vz / d]; } });
     if (best) { dx = best[0]; dz = best[1]; }
     m.position.set(P.x + dx * .5, .85, P.z + dz * .5);
     world.add(m);
-    shots.push({ m, dx, dz, life: 1.2 });
+    m.rotation.y = Math.atan2(-dx, -dz);
+    shots.push({ m, dx, dz, life: 1.2, tr: 0 });
+    puff(m.position.x, .85, m.position.z, '#9FF6FF', { s: .5, grow: 5, life: .16, o: .9 });
     FX.play('shoot');
+  }
+  /* كرة الطاقة: نواة مضيئة وهالتان وحلقتان تدوران حولها، وخلفها ذيل من الشرر */
+  const orbGeo = new THREE.IcosahedronGeometry(.17, 1), ringGeo = new THREE.TorusGeometry(.33, .032, 6, 28), waveGeo = new THREE.RingGeometry(.78, 1, 40), chipGeo = new THREE.TetrahedronGeometry(.15, 0);
+  const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+  const dot = (color, s, o = 1, solid = false) => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: K3.dotTex(), color, opacity: o, ...add, ...(solid ? { blending: THREE.NormalBlending } : {}) })); p.scale.set(s, s, 1); return p; };
+  function orb() {
+    const g = new THREE.Group();
+    g.add(dot('#2F7BFF', 1.5, .85, true), dot('#5CF2FF', 1, .95), new THREE.Mesh(orbGeo, K3.glow('#FFFFFF')));
+    const r1 = new THREE.Mesh(ringGeo, K3.glow('#FFD84A', { transparent: true, opacity: .95 })), r2 = new THREE.Mesh(ringGeo, K3.glow('#4FE3FF', { transparent: true, opacity: .95 }));
+    r1.rotation.x = 1.1; r2.rotation.x = -1.1; r2.scale.setScalar(.82);
+    g.add(r1, r2); g.userData = { r1, r2 };
+    return g;
+  }
+  /* جسيم واحد: يتحرك ويكبر ويخفت ثم يزول */
+  function puff(x, y, z, color, { s = .3, grow = 0, life = .4, o = 1, v = null, g = 0, solid = false } = {}) {
+    const m = dot(color, s, o, solid); m.position.set(x, y, z); world.add(m);
+    fx.push({ m, v: v || new THREE.Vector3(), life, max: life, grow, g, o });
+  }
+  /* انفجار الإصابة: ومضة، وموجة تتسع على الأرض، وشظايا بلون الوحش، وشرر ودخان */
+  function boom(x, y, z, color) {
+    puff(x, y, z, '#FFFFFF', { s: 1.3, grow: 9, life: .16 });
+    puff(x, y, z, '#FF7A1A', { s: 1.5, grow: 6, life: .42, solid: true });
+    puff(x, y, z, '#FFD23A', { s: 1, grow: 5, life: .34, solid: true });
+    for (let i = 0; i < 8; i++) { const an = i / 8 * 6.28; puff(x, y, z, i % 2 ? '#FF9A2E' : '#F0521C', { s: .75, grow: -.9, life: K3.rnd(.35, .55), solid: true, v: new THREE.Vector3(Math.cos(an) * 2.6, K3.rnd(.4, 2), Math.sin(an) * 2.6) }); }
+    for (const [c, sp, life] of [['#FF9A2E', 5.5, .42], [color, 3.6, .55]]) {
+      const w = new THREE.Mesh(waveGeo, K3.glow(c, { side: THREE.DoubleSide, transparent: true, depthWrite: false })); w.rotation.x = -Math.PI / 2; w.position.set(x, .08, z); w.scale.setScalar(.4); world.add(w);
+      fx.push({ m: w, v: new THREE.Vector3(), life, max: life, grow: sp, g: 0, o: .9 });
+    }
+    for (let i = 0; i < 12; i++) {
+      const c = new THREE.Mesh(chipGeo, new THREE.MeshLambertMaterial({ color, emissive: K3.col(color).multiplyScalar(.4), transparent: true })); c.position.set(x, y, z); c.scale.setScalar(K3.rnd(.6, 1.3)); world.add(c);
+      const an = i / 12 * Math.PI * 2 + Math.random() * .4, sp = K3.rnd(2.5, 5);
+      fx.push({ m: c, v: new THREE.Vector3(Math.cos(an) * sp, K3.rnd(2.5, 5.5), Math.sin(an) * sp), life: K3.rnd(.6, .95), max: .95, g: 13, spin: K3.rnd(-14, 14), o: 1 });
+    }
+    for (let i = 0; i < 7; i++) { const an = Math.random() * 6.28; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: K3.dotTex(), color: '#6A6470', transparent: true, opacity: .4, depthWrite: false })); m.scale.set(.6, .6, 1); m.position.set(x, y, z); world.add(m); fx.push({ m, v: new THREE.Vector3(Math.cos(an) * 1.2, K3.rnd(.6, 1.6), Math.sin(an) * 1.2), life: .8, max: .8, grow: 1.6, g: 0, o: .4 }); }
+    sparks(x, y, z, '#FFD84A', 16);
+    shake = Math.max(shake, .22);
+    FX.play('boom');
   }
   function sparks(x, y, z, color, n = 14) {
     for (let i = 0; i < n; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: K3.dotTex(), color: i % 2 ? color : '#FFFFFF', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       s.scale.set(.28, .28, 1); s.position.set(x, y, z); world.add(s);
       const a = Math.random() * Math.PI * 2, sp = K3.rnd(1.5, 4);
-      fx.push({ m: s, v: new THREE.Vector3(Math.cos(a) * sp, K3.rnd(1, 4), Math.sin(a) * sp), life: K3.rnd(.4, .8), max: .8 });
+      fx.push({ m: s, v: new THREE.Vector3(Math.cos(a) * sp, K3.rnd(1, 4), Math.sin(a) * sp), life: K3.rnd(.4, .8), max: .8, g: 9, o: 1 });
     }
   }
   const hitEl = el('div', 'mz-hit');
@@ -347,7 +391,7 @@ function maze3dScene() {
     M = makeMaze(answers.length);
     M.doors.forEach((d, k) => { d.a = answers[k]; d.state = ''; });
     const p = at(M.sc, M.sr);
-    P.x = p.x; P.z = p.z; P.vx = P.vz = 0; P.knock = null; P.push = null; P.yaw = 0;
+    P.x = p.x; P.z = p.z; P.vx = P.vz = 0; P.knock = null; P.push = null; P.yaw = 0; P.lock = 0; P.turnAt = -9;
     spawnMons();
     M.pcell = [M.sc, M.sr]; M.pmap = pathMap(M.sc, M.sr);
     draw();
@@ -449,10 +493,17 @@ function maze3dScene() {
     }
     const moving = Math.hypot(P.vx, P.vz);
     if (hero) {
-      if (moving > .3) P.yaw = Math.atan2(-P.vx, -P.vz);
+      /* بعد دفعة الوحش تبقى جهة التصويب كما كانت قبلها، ولو ضغط اللاعب للهرب */
+      P.lock = Math.max(0, P.lock - dt);
+      if (moving > .3 && !P.lock && !P.push) {
+        const y = Math.atan2(-P.vx, -P.vz);
+        if (Math.cos(y - P.yaw) < 0) { P.oldYaw = P.yaw; P.turnAt = S.t; }
+        P.yaw = y;
+      }
       hero.rotation.y += ((P.yaw - hero.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
       hero.position.set(P.x, .65 + Math.abs(Math.sin(S.t * 8)) * Math.min(.14, moving * .03), P.z);
-      hero.userData.body.rotation.y += dt * (1 + moving * .4);
+      if (!P.push && !P.lock) hero.userData.body.rotation.y += dt * (1 + moving * .4);
+      aimEl.position.set(P.x, 0, P.z); aimEl.rotation.y = hero.rotation.y;
       shadow.position.set(P.x, .02, P.z);
     }
     M.doors.forEach(d => { if (d.pad && !d.state) d.pad.material.opacity = .35 + Math.sin(S.t * 4) * .25; });
@@ -483,6 +534,9 @@ function maze3dScene() {
         let vx = P.x - x, vz = P.z - z, d = Math.hypot(vx, vz) || 1;
         if (d < .05) { vx = Math.sin(P.yaw); vz = Math.cos(P.yaw); d = 1; }
         P.push = { vx: vx / d * MZ_MON.push, vz: vz / d * MZ_MON.push, t: .6, max: .6 };
+        /* استدار هاربًا قبل اللمسة بلحظة؟ تعود جهته إلى ما كانت عليه */
+        if (S.t - P.turnAt < .45 && (Math.sin(P.oldYaw) * vx + Math.cos(P.oldYaw) * vz) / d > .5) P.yaw = P.oldYaw;
+        P.turnAt = -9; P.lock = 1.5;
         m.rest = 1.2; shake = .35;
         hitEl.classList.add('on'); setTimeout(() => hitEl.classList.remove('on'), 120);
         sparks(P.x, .9, P.z, '#FF7043', 12);
@@ -494,24 +548,28 @@ function maze3dScene() {
       const s = shots[i]; s.life -= dt;
       const nx = s.m.position.x + s.dx * 16 * dt, nz = s.m.position.z + s.dz * 16 * dt;
       let done = s.life <= 0;
-      if (!done && inWall(nx, nz)) { done = true; sparks(s.m.position.x, .85, s.m.position.z, '#7DF9FF', 6); }
+      if (!done && inWall(nx, nz)) { done = true; const q = s.m.position; puff(q.x, .85, q.z, '#BFFBFF', { s: .8, grow: 6, life: .2 }); sparks(q.x, .85, q.z, '#7DF9FF', 9); FX.play('pop'); }
       s.m.position.set(nx, .85, nz);
+      s.m.userData.r1.rotation.y += dt * 14; s.m.userData.r2.rotation.y -= dt * 11; s.m.scale.setScalar(1 + Math.sin(S.t * 40) * .08);
+      for (s.tr += dt; s.tr > .018; s.tr -= .018) puff(nx - s.dx * 16 * s.tr + K3.rnd(-.06, .06), .85 + K3.rnd(-.06, .06), nz - s.dz * 16 * s.tr + K3.rnd(-.06, .06), Math.random() < .3 ? '#FFD84A' : '#45C8FF', { s: K3.rnd(.4, .62), grow: -1.6, life: .3, o: .85, solid: true });
       if (!done) for (const m of M.mons || []) {
         if (m.stun > 0) continue;
         const [x, z] = monPos(m);
         if (Math.hypot(x - nx, z - nz) < .75) {
           done = true; m.stun = MZ_MON.stun; m.chasing = false;
           const u = m.g.userData; u.skin.color.set('#9A9AA6'); u.skin.emissive.setRGB(0, 0, 0);
-          sparks(x, .9, z, '#FFE45C', 16); FX.play('pop');
+          boom(x, .9, z, m.color);
           break;
         }
       }
       if (done) { world.remove(s.m); shots.splice(i, 1); }
     }
     for (let i = fx.length - 1; i >= 0; i--) {
-      const p = fx[i]; p.life -= dt; p.v.y -= 9 * dt; p.m.position.addScaledVector(p.v, dt);
-      p.m.material.opacity = Math.max(0, p.life / p.max);
-      if (p.life <= 0) { world.remove(p.m); fx.splice(i, 1); }
+      const p = fx[i]; p.life -= dt; p.v.y -= p.g * dt; p.m.position.addScaledVector(p.v, dt);
+      if (p.grow) { const k = Math.max(.02, p.m.scale.x + p.grow * dt); p.m.scale.set(k, k, p.m.isSprite ? 1 : k); }
+      if (p.spin) { p.m.rotation.x += p.spin * dt; p.m.rotation.z += p.spin * .7 * dt; if (p.m.position.y < .1) { p.m.position.y = .1; p.v.y = Math.abs(p.v.y) * .4; } }
+      p.m.material.opacity = Math.max(0, p.life / p.max) * p.o;
+      if (p.life <= 0) { world.remove(p.m); p.m.material.dispose(); fx.splice(i, 1); }
     }
     shake = Math.max(0, shake - dt * 1.5);
     drawMap();
