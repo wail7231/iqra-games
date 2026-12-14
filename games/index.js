@@ -81,14 +81,6 @@ window.__GAMES_INDEX__ = [
   "updated": 1796401855696
  },
  {
-  "id": "gmx1utcagj8o",
-  "type": "maze3d",
-  "name": "مراجعة احكام التجويد",
-  "desc": "",
-  "count": 5,
-  "updated": 1796401689920
- },
- {
   "id": "gmwwjl2h9483",
   "type": "arena3d",
   "name": "علامات الوقف",
