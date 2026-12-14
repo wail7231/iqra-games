@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxnoi07aytt",
+  "type": "words",
+  "name": "سورة الزلزلة",
+  "desc": "",
+  "count": 8,
+  "updated": 1797277458856
+ },
+ {
   "id": "gmwqyc4d1opk",
   "type": "arena3d",
   "name": "تفسير",
