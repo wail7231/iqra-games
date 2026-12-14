@@ -63,7 +63,9 @@ function boatScene() {
       const p = K3.prop(th, r * .55); p.position.y = r * .55; g.add(p);
       g.position.set(x, 0, z);
       S.env.add(g);
-      rocks.push({ x, z, r: r * .95 });
+      /* size: أبعد ما تصل إليه الجزيرة بصخورها وأشجارها، كي لا تتداخل معها لافتات الإجابات */
+      const bb = new THREE.Box3().setFromObject(g);
+      rocks.push({ x, z, r: r * .95, size: Math.max(r, bb.max.x - x, x - bb.min.x, bb.max.z - z, z - bb.min.z) });
     });
     /* عوائق طافية تتهادى مع الموج: براميل وجذوع وصناديق تدفع القارب إن اصطدم بها */
     drifters.forEach(d => scene.remove(d.g));
@@ -170,15 +172,18 @@ function boatScene() {
     list.forEach(it => {
       if (it.state === 'gone') return;
       let x = it.x, z = it.z;
+      const g = buoy(it.a, th);
       if (x == null) {
-        for (let t = 0; t < 80; t++) {
-          const ang = Math.random() * Math.PI * 2, r = K3.rnd(3, LAKE_R - 3);
-          x = Math.cos(ang) * r; z = Math.sin(ang) * r;
-          const free = rocks.every(k => Math.hypot(k.x - x, k.z - z) > k.r + 2) && buoys.every(b => Math.hypot(b.g.position.x - x, b.g.position.z - z) > 5);
-          if (free && Math.hypot(x - P.x, z - P.z) > 6) break;
+        /* البعد عن الجزر شرط ثابت بقدر نصف اللافتة؛ وإن ضاق المكان تقاربت العوّامات فيما بينها فقط */
+        const half = Math.max(.8, g.userData.sign.scale.x / 2) + .3;
+        let best = -Infinity;
+        for (let t = 0; t < 600 && best < 1; t++) {
+          const ang = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (LAKE_R - 3), cx = Math.cos(ang) * r, cz = Math.sin(ang) * r;
+          const isle = Math.min(...rocks.map(k => Math.hypot(k.x - cx, k.z - cz) - k.size - half));
+          const score = isle < 0 ? isle - 1 : Math.min(1, Math.hypot(cx - P.x, cz - P.z) / 6, ...buoys.map(b => Math.hypot(b.g.position.x - cx, b.g.position.z - cz) / 5));
+          if (score > best) { best = score; x = cx; z = cz; }
         }
       }
-      const g = buoy(it.a, th);
       g.position.set(x, 0, z);
       field.add(g);
       const b = { a: it.a, g, state: it.state || '', ph: Math.random() * 6, t: 0 };
@@ -191,6 +196,7 @@ function boatScene() {
     K3.recolorSign(b.g.userData.sign, '✓ ' + b.a.t, { bg: '#4CAF50', fg: '#FFFFFF', edge: '#2E7D32', px: 64 });
   }
   S.buoys = () => buoys;
+  S.rocks = () => rocks;
   S.setQuestion = q => {
     S.q = q; S.collected = []; S.missed = false; S.answered = false;
     S.need = needAll(q) ? answersOf(q).length : 1;
