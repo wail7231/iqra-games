@@ -1078,7 +1078,8 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 560px) { .hole { height: 92px; } .pop { height: 64px; bottom: 14px; } .whack-field { gap: 10px; } }
 
 /* ---------- ترتيب الكلمات ---------- */
-.word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 18px 6px; min-height: 120px; align-content: center; }
+.word-gap { position: absolute; width: 5px; margin-left: -2.5px; border-radius: 4px; background: var(--b-accent); pointer-events: none; }
+.word-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 18px 6px; min-height: 120px; align-content: center; }
 .word-chip {
   padding: 12px 20px; border-radius: 16px; font-size: clamp(18px, 3vw, 24px); font-weight: 700; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   background: var(--b-dead); color: var(--b-dead-ink); box-shadow: 0 5px 0 color-mix(in srgb, var(--b-dead) 70%, #000);
@@ -1312,7 +1313,7 @@ a { color: inherit; text-decoration: none; }
 
 /* السحب: نسخة واضحة مرفوعة، ومكانها الأصلي إطار متقطع */
 .drag-ghost { opacity: 1; z-index: 10000; outline: 3px solid var(--accent); outline-offset: 0; box-shadow: 0 22px 40px rgba(0, 0, 0, .35) !important; cursor: grabbing; }
-.line-card.drag-ghost { background: var(--card); color: var(--text); }
+.line-card.drag-ghost, .word-chip.drag-ghost { background: var(--card); color: var(--text); }
 .drag-src { opacity: .35; outline: 2px dashed var(--b-accent, var(--accent)); outline-offset: -2px; }
 
 /* كشف النتيجة خانةً بعد خانة */

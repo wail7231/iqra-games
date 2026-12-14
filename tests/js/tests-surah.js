@@ -122,7 +122,7 @@ function buildBoard() {
     });
     return s;
   });
-  shuffle(state.cards.map((_, i) => i)).forEach(i => pool.appendChild(makeCard(i)));
+  scramble(state.cards.map((_, i) => i)).forEach(i => pool.appendChild(makeCard(i)));
 
   const bar = mk('div', 'round-actions');
   const confirm = mk('button', 'btn btn-primary', 'تأكيد');

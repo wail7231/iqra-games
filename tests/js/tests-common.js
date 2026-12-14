@@ -28,6 +28,23 @@ const store = {
   json(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
 };
 
+/* خلط لا يترك عنصرًا في موضعه الصحيح (same: متى يُعدّ عنصران متطابقين، كالكلمة المكررة) */
+function scramble(arr, same = (a, b) => a === b) {
+  const home = s => s.filter((x, k) => same(x, arr[k])).length;
+  let best = null, left = Infinity;
+  for (let i = 0; i < 60 && left; i++) {
+    const s = shuffle(arr);
+    /* ما بقي في مكانه يُبدَّل مع موضع يُخرج الاثنين من مكانيهما */
+    s.forEach((x, k) => {
+      if (!same(s[k], arr[k])) return;
+      const j = shuffle(s.map((_, m) => m)).find(m => m !== k && !same(s[m], arr[k]) && !same(s[k], arr[m]));
+      if (j !== undefined) [s[k], s[j]] = [s[j], s[k]];
+    });
+    const n = home(s);
+    if (n < left) { left = n; best = s; }
+  }
+  return best || arr.slice();
+}
 function shuffle(a) {
   const arr = a.slice();
   for (let i = arr.length - 1; i > 0; i--) {

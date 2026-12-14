@@ -16,7 +16,7 @@ Play.register({
     wrap.append(pool, slots);
     Play.board.appendChild(wrap);
 
-    const cards = scramble(it.lines.map((t, i) => i)).map(i => {
+    const cards = scramble(it.lines.map((t, i) => i), (a, b) => it.lines[a] === it.lines[b]).map(i => {
       const c = el('div', 'line-card');
       c.textContent = it.lines[i];
       c.dataset.i = i;

@@ -235,15 +235,6 @@ function el(tag, cls, html) {
   if (html != null) e.innerHTML = html;
   return e;
 }
-/* ترتيب عشوائي يختلف عن الترتيب الأصلي ما أمكن */
-function scramble(arr, same = (a, b) => a === b) {
-  if (arr.length < 2) return arr.slice();
-  for (let i = 0; i < 12; i++) {
-    const s = shuffle(arr);
-    if (s.some((x, k) => !same(x, arr[k]))) return s;
-  }
-  return arr.slice().reverse();
-}
 /* زر «تخطَّ» أو «تأكيد» أسفل اللوحة */
 function actionBar(...buttons) {
   const bar = el('div', 'round-actions');
@@ -286,7 +277,7 @@ function dragItem(el, { targets, onDrop, onTap, onMove }) {
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', up);
       if (over) over.classList.remove('drop-over');
-      if (!ghost) { if (onTap) onTap(); return; }
+      if (!ghost) { if (onTap) onTap(ev); return; }
       ghost.remove();
       el.classList.remove('drag-src');
       if (onDrop) onDrop(over, ev);
