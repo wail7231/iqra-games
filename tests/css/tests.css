@@ -2299,7 +2299,6 @@ body { background: var(--pattern), radial-gradient(120% 80% at 100% 0%, rgba(201
 .vw-line { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border)); background: color-mix(in srgb, #FFFFFF 60%, transparent); transition: border-color .3s ease, background .3s ease; }
 .dark .vw-line { background: rgba(255, 255, 255, .03); }
 .vw-line .word-row { flex: 1; min-width: 0; min-height: 0; padding: 10px 4px; gap: 12px; justify-content: flex-start; }
-.vw-line .chip-sound.playing, .vw-line.playing .chip-sound { background: var(--grad); color: #fff; }
 .vw-line.solved { border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok-bg) 55%, transparent); }
 .dark .vw-line.solved { background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .vw-line.solved .ls-num { color: #fff; background: radial-gradient(circle, #3F8A3A 52%, transparent 53%), conic-gradient(#6FB56A, #3F8A3A, #6FB56A, #3F8A3A, #6FB56A); }

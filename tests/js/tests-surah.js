@@ -68,6 +68,7 @@ function pickMode(m) {
   history.replaceState(null, '', u);
   document.title = `${isWords() ? 'ترتيب كلمات' : 'ترتيب'} سورة ${SURAH.name} · IQRA Network`;
   $('#modeTitle').textContent = isWords() ? 'اختبار ترتيب الكلمات' : 'اختبار ترتيب الآيات';
+  muteBtnFor();
   renderHome();
   show('home');
 }
@@ -179,10 +180,8 @@ function buildWords() {
         if (!silent) wordsProgress();
       },
     });
-    const snd = mk('button', 'chip-sound', SOUND_SVG);
-    snd.type = 'button'; snd.title = 'اسمع الآية'; snd.setAttribute('aria-label', 'اسمع الآية');
-    snd.addEventListener('click', () => playVerse(card.a, line));
-    line.append(wr.row, snd);
+    /* بلا زر تلاوة هنا، حتى لا يُسمع ترتيب الكلمات */
+    line.append(wr.row);
     wrap.appendChild(line);
     return { line, wr };
   });
@@ -390,6 +389,8 @@ function showWin() {
 /* ============================================================
    الربط والبدء
    ============================================================ */
+/* زر كتم القارئ لا معنى له في ترتيب الكلمات */
+const muteBtnFor = () => { $('#btnMute').style.display = isWords() ? 'none' : ''; };
 function bindUi() {
   bindTheme();
   bindFont();
