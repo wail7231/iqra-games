@@ -120,6 +120,7 @@ function startPage(pageNum) {
   startTimer();
   updateHud();
   updateHintButton();
+  updatePeekButton();
   show('game');
 }
 
@@ -278,6 +279,7 @@ function dragCard(el, { onDrop, onTap }) {
 async function grade() {
   if (!state || state.graded) return;
   state.graded = true;
+  updatePeekButton();
   stopTimer(); stopCurrentAudio();
   state.wrap.classList.add('grading', 'graded');
   state.confirm.remove();
@@ -296,6 +298,36 @@ async function grade() {
   next.addEventListener('click', showWin);
   state.bar.appendChild(next);
   next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ============================================================
+   عرض آيات الصفحة مرة واحدة: نافذة لا تُغلق إلا بزرها، ثم يختفي الزر
+   لهذه الصفحة 24 ساعة (في ترتيب الآيات والكلمات معًا) — يُسجَّل لحظة الفتح
+   ============================================================ */
+const PEEK_MS = 24 * 60 * 60 * 1000;
+const peekKey = pg => `iqra_peek_s${SURAH.num}_p${pg.page}`;
+const peekUsed = pg => Date.now() - (+store.get(peekKey(pg)) || 0) < PEEK_MS;
+function updatePeekButton() { $('#btnPeek').hidden = !state || state.graded || peekUsed(state.pg); }
+function openPeek() {
+  if (!state || peekUsed(state.pg)) { updatePeekButton(); return; }
+  store.set(peekKey(state.pg), String(Date.now()));
+  updatePeekButton();
+  /* الآيات كاملة بترتيبها: تُجمع أجزاء الآية الواحدة، وبعد كل آية رقمها */
+  const ayahs = [];
+  state.pg.cards.forEach(c => { const last = ayahs[ayahs.length - 1]; if (last && last.a === c.a) last.t += ' ' + c.t; else ayahs.push({ a: c.a, t: c.t }); });
+  const ov = mk('div', 'peek-overlay', `<div class="peek-card" role="dialog" aria-modal="true">
+      <div class="peek-head"><strong>سورة ${SURAH.name}</strong><small>${rangeText(state.pg)}</small></div>
+      <div class="peek-text quran"></div>
+      <button class="btn btn-primary peek-close" type="button">إغلاق</button>
+    </div>`);
+  const text = ov.querySelector('.peek-text');
+  ayahs.forEach(x => { const s = mk('span', 'peek-ayah'); s.textContent = x.t + ' '; s.appendChild(mk('span', 'peek-num', '﴿' + toAr(x.a) + '﴾')); text.append(s, ' '); });
+  const block = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', block, true); document.body.classList.remove('peek-open'); };
+  ov.querySelector('.peek-close').addEventListener('click', close);
+  document.addEventListener('keydown', block, true);
+  document.body.classList.add('peek-open');
+  document.body.appendChild(ov);
 }
 
 /* ============================================================
@@ -398,6 +430,7 @@ function bindUi() {
   $('#btnBack').addEventListener('click', () => { stopTimer(); stopCurrentAudio(); renderHome(); show('home'); });
   $('#btnRestart').addEventListener('click', () => startPage(state.pg.page));
   $('#btnHint').addEventListener('click', useHint);
+  $('#btnPeek').addEventListener('click', openPeek);
   $('#btnMute').addEventListener('click', () => {
     soundMuted = !soundMuted;
     store.set('iqra_tests_muted', soundMuted ? '1' : '0');

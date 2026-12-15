@@ -2294,6 +2294,19 @@ body { background: var(--pattern), radial-gradient(120% 80% at 100% 0%, rgba(201
 .surah-lines .chip-sound { width: 34px; height: 34px; border-radius: 50%; flex: none; background: color-mix(in srgb, var(--gold) 18%, transparent); color: color-mix(in srgb, var(--gold) 45%, var(--brand)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
 .surah-lines .chip-sound:hover { background: var(--grad); color: #fff; box-shadow: none; }
 
+/* ===== عرض آيات الصفحة مرة واحدة ===== */
+.peek-btn[hidden] { display: none; }
+body.peek-open { overflow: hidden; }
+.peek-overlay { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 20px; background: rgba(30, 20, 12, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeUp .25s ease; }
+.peek-card { width: min(860px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 20px; border-radius: 26px; background: var(--pattern), linear-gradient(180deg, #FFFDF6, #FBF4E4); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: inset 0 0 0 6px #FFFDF6, inset 0 0 0 7px color-mix(in srgb, var(--gold) 45%, transparent), 0 30px 80px rgba(0, 0, 0, .35); }
+.dark .peek-card { background: var(--pattern), linear-gradient(180deg, #241C17, #1C1612); box-shadow: inset 0 0 0 6px #241C17, inset 0 0 0 7px color-mix(in srgb, var(--gold) 35%, transparent), 0 30px 80px rgba(0, 0, 0, .6); }
+.peek-head { text-align: center; }
+.peek-head strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--accent); }
+.peek-head small { color: var(--muted); font-size: 13px; }
+.peek-text { overflow-y: auto; padding: 4px 8px; font-family: var(--font-quran); font-size: clamp(22px, 2.6vw, 30px); line-height: 2.3; text-align: justify; text-align-last: center; color: var(--text); }
+.peek-num { color: color-mix(in srgb, var(--gold) 55%, var(--brand)); white-space: nowrap; }
+.peek-close { align-self: center; min-width: 160px; }
+
 /* ===== اختبار ترتيب كلمات الآيات ===== */
 .vw-wrap { display: flex; flex-direction: column; gap: 14px; }
 .vw-line { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border)); background: color-mix(in srgb, #FFFFFF 60%, transparent); transition: border-color .3s ease, background .3s ease; }
