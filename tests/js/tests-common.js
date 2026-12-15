@@ -16,7 +16,8 @@ document.addEventListener('click', e => {
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
   const page = b.dataset.page || location.pathname.split('/').pop(), n = b.dataset.n || new URLSearchParams(location.search).get('n');
-  const url = TESTS_SITE + 'tests/' + page + '?n=' + n;
+  const m = !b.dataset.n && new URLSearchParams(location.search).get('m');
+  const url = TESTS_SITE + 'tests/' + page + '?n=' + n + (m ? '&m=' + m : '');
   const done = () => toast('نُسخ رابط الطالب');
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('رابط الطالب', url));
   else prompt('رابط الطالب', url);
@@ -45,6 +46,159 @@ function scramble(arr, same = (a, b) => a === b) {
   }
   return best || arr.slice();
 }
+/* ============================================================
+   صف «ترتيب الكلمات» (لعبة ترتيب الكلمات واختبار ترتيب كلمات الآيات):
+   الكلمات مخلوطة ولا تبدأ أيٌّ منها في مكانها؛ السحب يُدخل الكلمة في الفراغ بين كلمتين،
+   والضغط على كلمة ثم على جانب كلمة أخرى يضعها بجانبها. الكلمة التي تصل مكانها الصحيح
+   تُقفل فيه: لا تُسحب ولا تُضغط ولا تزيحها الكلمات الأخرى.
+   wordRow(words, { color(i), canMove(), onMove(), onCheck(placed, total, silent) })
+   → { row, check(silent), hint(), placed(), done() }
+   ============================================================ */
+function wordRow(words, { color, canMove = () => true, onMove, onCheck } = {}) {
+  const row = document.createElement('div');
+  row.className = 'word-row';
+  const caret = document.createElement('div');
+  caret.className = 'word-gap';
+  let selected = null, boxes = null, gap = null, placedNow = 0;
+  const chips = () => [...row.querySelectorAll('.word-chip')];
+  const locked = k => k.classList.contains('locked');
+
+  const measure = () => {
+    const o = row.getBoundingClientRect();
+    boxes = chips().map(c => { const r = c.getBoundingClientRect(); return { c, l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, h: r.height }; });
+  };
+  /* الفراغ تحت المؤشر: الكلمة التي يُدخَل قبلها (null = بعد الأخيرة)، أو undefined بعيدًا عن الصف */
+  const findGap = ev => {
+    const o = row.getBoundingClientRect(), x = ev.clientX - o.left, y = ev.clientY - o.top;
+    if (y < -90 || y > o.height + 90 || x < -120 || x > o.width + 120) return undefined;
+    const mid = b => b.t + b.h / 2;
+    const near = boxes.reduce((a, b) => Math.abs(mid(b) - y) < Math.abs(mid(a) - y) ? b : a);
+    const line = boxes.filter(b => Math.abs(mid(b) - mid(near)) < near.h / 2);
+    const k = line.findIndex(b => x > (b.l + b.r) / 2);
+    const after = k < 0 ? null : line[k], before = k < 0 ? line[line.length - 1] : line[k - 1];
+    return after ? after.c : (boxes[boxes.indexOf(before) + 1] || { c: null }).c;
+  };
+  /* نقل c إلى ما قبل ref: المقفلة ثابتة، والحرّة وحدها تنزاح في الأماكن الباقية */
+  const plan = (c, ref) => {
+    const all = chips(), free = all.filter(k => !locked(k));
+    const at = ref ? all.indexOf(ref) : all.length, rest = free.filter(k => k !== c);
+    const from = free.indexOf(c), to = rest.filter(k => all.indexOf(k) < at).length;
+    if (from === to) return null;
+    rest.splice(to, 0, c);
+    return { near: free[to], later: to > from, order: all.map(k => locked(k) ? k : rest.shift()) };
+  };
+  const clearGap = () => {
+    caret.remove();
+    if (boxes) boxes.forEach(b => { b.c.style.translate = ''; });
+  };
+  const showGap = () => {
+    clearGap();
+    if (!gap) return;
+    const i = boxes.findIndex(b => b.c === gap.near), n = boxes[i], o = boxes[gap.later ? i + 1 : i - 1];
+    const same = o && Math.abs(o.t - n.t) < n.h / 2 ? o : null;
+    const x = gap.later ? (same ? (n.l + same.r) / 2 : n.l - 8) : (same ? (n.r + same.l) / 2 : n.r + 8);
+    Object.assign(caret.style, { left: x + 'px', top: n.t - 14 + 'px', height: n.h + 28 + 'px' });
+    n.c.style.translate = gap.later ? '12px 0' : '-12px 0';
+    if (same && !locked(same.c)) same.c.style.translate = gap.later ? '-12px 0' : '12px 0';
+    row.appendChild(caret);
+  };
+  /* الترتيب الجديد، وتنزلق الكلمات إلى أماكنها */
+  const apply = (c, order) => {
+    const from = new Map(chips().map(k => [k, k.getBoundingClientRect()]));
+    order.forEach(k => row.appendChild(k));
+    from.forEach((a, k) => {
+      const b = k.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (k !== c && (dx || dy)) k.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 200, easing: 'ease-out' });
+    });
+    if (onMove) onMove();
+    check();
+  };
+  /* الكلمة في مكانها الصحيح تتلوّن وتُقفل */
+  const check = silent => {
+    let placed = 0;
+    chips().forEach((c, k) => {
+      const ok = c.textContent === words[k];
+      if (ok && !c.classList.contains('placed') && !silent) c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300 });
+      c.classList.toggle('placed', ok);
+      c.classList.toggle('locked', ok);
+      if (ok) placed++;
+    });
+    const was = placedNow;
+    placedNow = placed;
+    if (placed === words.length) row.classList.add('solved');
+    if (onCheck) onCheck(placed, words.length, silent, placed - was);
+  };
+  const drag = c => c.addEventListener('pointerdown', e => {
+    if (e.button > 0 || locked(c) || !canMove()) return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY, r = c.getBoundingClientRect();
+    let ghost = null;
+    const move = ev => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        ghost = c.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        Object.assign(ghost.style, { width: r.width + 'px', height: r.height + 'px' });
+        document.body.appendChild(ghost);
+        c.classList.add('drag-src');
+        measure();
+      }
+      ghost.style.transform = `translate(${ev.clientX - sx + r.left}px, ${ev.clientY - sy + r.top}px) rotate(-2.5deg) scale(1.06)`;
+      const ref = findGap(ev);
+      clearGap();
+      gap = ref === undefined ? null : plan(c, ref);
+      showGap();
+    };
+    const up = ev => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (!ghost) { tap(c, ev); return; }
+      ghost.remove();
+      c.classList.remove('drag-src');
+      const g = gap;
+      clearGap();
+      gap = boxes = null;
+      if (g) apply(c, g.order);
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
+  /* الضغط: كلمة ثم كلمة أخرى؛ يمين الثانية = قبلها، ويسارها = بعدها */
+  const tap = (c, ev) => {
+    if (!selected) { selected = c; c.classList.add('sel'); return; }
+    const s = selected;
+    s.classList.remove('sel');
+    selected = null;
+    if (s === c || !s.isConnected || locked(s)) return;
+    const r = c.getBoundingClientRect(), sides = [c, c.nextElementSibling];
+    if (ev.clientX <= r.left + r.width / 2) sides.reverse();
+    const go = plan(s, sides[0]) || plan(s, sides[1]);
+    if (go) apply(s, go.order);
+  };
+  /* التلميح: أول مكان غير صحيح يأخذ كلمته */
+  const hint = () => {
+    const all = chips(), k = all.findIndex((c, i) => c.textContent !== words[i]);
+    if (k < 0) return false;
+    const c = all.find((x, i) => i > k && !locked(x) && x.textContent === words[k]);
+    const go = c && plan(c, all[k]);
+    if (!go) return false;
+    apply(c, go.order);
+    return true;
+  };
+
+  scramble(words.map((w, i) => i), (a, b) => words[a] === words[b]).forEach(i => {
+    const c = document.createElement('div');
+    c.className = 'word-chip';
+    c.textContent = words[i];
+    if (color) c.style.setProperty('--c', color(i));
+    drag(c);
+    row.appendChild(c);
+  });
+  return { row, check, hint, placed: () => placedNow, done: () => placedNow === words.length };
+}
+
 function shuffle(a) {
   const arr = a.slice();
   for (let i = arr.length - 1; i > 0; i--) {

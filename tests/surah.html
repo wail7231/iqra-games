@@ -16,8 +16,8 @@
 
 <div id="main">
 
-<!-- ======================== قائمة صفحات السورة ======================== -->
-<section id="home" class="screen active">
+<!-- ======================== اختيار نوع الاختبار ======================== -->
+<section id="pick" class="screen active">
   <header class="topbar">
     <a class="icon-btn" href="index.html#surahs" title="رجوع إلى قائمة السور" aria-label="رجوع">
       <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -28,7 +28,45 @@
     </a>
     <span class="brand-logo"><img src="../assets/iqra-logo.svg" alt="IQRA Network"></span>
     <div class="brand-text">
-      <strong>اختبار ترتيب الآيات</strong>
+      <strong id="pickName"></strong>
+      <small>IQRA NETWORK</small>
+    </div>
+    <button class="icon-btn btn-share-test" title="نسخ رابط الطالب" aria-label="نسخ رابط الطالب">
+      <svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+    </button>
+    <button class="icon-btn btn-theme" title="الوضع الليلي" aria-label="الوضع الليلي">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+  <div class="wrap">
+    <div class="mode-grid home4 two">
+      <button class="mode-card" type="button" data-mode="verses">
+        <div class="mode-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4.5" rx="1.5"/><rect x="4" y="10" width="16" height="4.5" rx="1.5"/><rect x="4" y="16" width="16" height="4.5" rx="1.5"/></svg></div>
+        <h3>ترتيب الآيات</h3>
+        <span class="mode-go">صفحةً صفحة <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+      </button>
+      <button class="mode-card" type="button" data-mode="words">
+        <div class="mode-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="5.5" height="8" rx="1.6"/><rect x="9.3" y="8" width="5.5" height="8" rx="1.6"/><rect x="16" y="8" width="5.5" height="8" rx="1.6"/><path d="M12 3.5v2M12 18.5v2"/></svg></div>
+        <h3>ترتيب الكلمات</h3>
+        <span class="mode-go">كلمات كل آية <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== قائمة صفحات السورة ======================== -->
+<section id="home" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" id="btnPick" title="رجوع" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <a class="tool-pill" href="../index.html" title="العودة إلى أداة التحفيظ" aria-label="العودة إلى أداة التحفيظ">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/></svg>
+      <span>أداة التحفيظ</span>
+    </a>
+    <span class="brand-logo"><img src="../assets/iqra-logo.svg" alt="IQRA Network"></span>
+    <div class="brand-text">
+      <strong id="modeTitle">اختبار ترتيب الآيات</strong>
       <small>IQRA NETWORK</small>
     </div>
     <button class="icon-btn btn-share-test" title="نسخ رابط الطالب" aria-label="نسخ رابط الطالب">

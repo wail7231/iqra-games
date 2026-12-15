@@ -1,4 +1,7 @@
-/* اختبار ترتيب الآيات صفحةً صفحة — surah.html?n=رقم السورة
+/* اختبارات السورة صفحةً صفحة — surah.html?n=رقم السورة[&m=verses|words]
+   عند الفتح بلا m يختار الطالب: «ترتيب الآيات» أو «ترتيب الكلمات».
+   ترتيب الكلمات: بالتقسيمات نفسها، كل بطاقة (آية أو جزء آية) سطرٌ كلماته مخلوطة يرتّبها الطالب
+   كلعبة ترتيب الكلمات (wordRow في tests-common.js)، والكلمة الصحيحة تُقفل في مكانها.
    البيانات من data/surah/N.js: { num, name, ayahs, pages:[{ page, from, to, cards:[{ a, t }] }] }
    كل بطاقة آية، والآيات الطويلة مقسّمة عند علامات الوقف.
    طريقة اللعب مثل «ترتيب الجمل»: الآيات مبعثرة على اليمين وخانات مرقّمة على اليسار،
@@ -8,9 +11,11 @@
 const HINT_LIMIT = 2;
 let SURAH = null, PAGES = [];
 let state = null, timerId = null;
+let MODE = null;   // 'verses' | 'words'
+const isWords = () => MODE === 'words';
 
 const pad3 = n => String(n).padStart(3, '0');
-const bestKey = page => `iqra_test_s${SURAH.num}_p${page}`;
+const bestKey = page => `iqra_test_s${isWords() ? 'w' : ''}${SURAH.num}_p${page}`;
 const rangeText = pg => pg.from === pg.to ? 'الآية ' + toAr(pg.from) : 'الآيات ' + toAr(pg.from) + ' – ' + toAr(pg.to);
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9L22 10l-5.5 4.8L18 22l-6-3.5L6 22l1.5-7.2L2 10l7.1-1.1z"/></svg>';
 const SOUND_SVG = `<svg class="ic-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
@@ -56,6 +61,24 @@ function playVerse(ayah, cardEl) {
 /* ============================================================
    قائمة الصفحات (التقسيمات كما هي)
    ============================================================ */
+function pickMode(m) {
+  MODE = m;
+  const u = new URL(location.href);
+  u.searchParams.set('m', m);
+  history.replaceState(null, '', u);
+  document.title = `${isWords() ? 'ترتيب كلمات' : 'ترتيب'} سورة ${SURAH.name} · IQRA Network`;
+  $('#modeTitle').textContent = isWords() ? 'اختبار ترتيب الكلمات' : 'اختبار ترتيب الآيات';
+  renderHome();
+  show('home');
+}
+function backToPick() {
+  MODE = null;
+  const u = new URL(location.href);
+  u.searchParams.delete('m');
+  history.replaceState(null, '', u);
+  show('pick');
+}
+
 function renderHome() {
   $('#homeName').textContent = 'سورة ' + SURAH.name;
   let done = 0;
@@ -92,7 +115,7 @@ function startPage(pageNum) {
   const pg = PAGES.find(p => p.page === pageNum);
   state = { pg, cards: pg.cards, moves: 0, hints: 0, startTime: Date.now(), graded: false, right: 0, sel: null };
   $('#hudTitle').innerHTML = `${SURAH.name} · صفحة ${toAr(pg.page)}<small>${rangeText(pg)} · ${toAr(pg.cards.length)} ${pg.cards.length <= 10 ? 'بطاقات' : 'بطاقة'}</small>`;
-  buildBoard();
+  if (isWords()) buildWords(); else buildBoard();
   startTimer();
   updateHud();
   updateHintButton();
@@ -133,6 +156,48 @@ function buildBoard() {
   refresh();
 }
 const dropOf = s => s.querySelector('.ls-drop');
+
+/* ============================================================
+   ترتيب الكلمات: كل بطاقة سطر برقم آيتها، وكلماتها مخلوطة
+   ============================================================ */
+function buildWords() {
+  const board = $('#lboard');
+  board.innerHTML = '';
+  const wrap = mk('div', 'vw-wrap');
+  board.appendChild(wrap);
+  state.wrap = wrap;
+  state.total = 0;
+  state.rows = state.cards.map((card, i) => {
+    const words = card.t.trim().split(/\s+/);
+    state.total += words.length;
+    const line = mk('div', 'vw-line', `<span class="ls-num">${toAr(card.a)}</span>`);
+    const wr = wordRow(words, {
+      canMove: () => !state.graded,
+      onMove: () => { state.moves++; updateHud(); },
+      onCheck: (placed, total, silent) => {
+        line.classList.toggle('solved', placed === total);
+        if (!silent) wordsProgress();
+      },
+    });
+    const snd = mk('button', 'chip-sound', SOUND_SVG);
+    snd.type = 'button'; snd.title = 'اسمع الآية'; snd.setAttribute('aria-label', 'اسمع الآية');
+    snd.addEventListener('click', () => playVerse(card.a, line));
+    line.append(wr.row, snd);
+    wrap.appendChild(line);
+    return { line, wr };
+  });
+  state.rows.forEach(r => r.wr.check(true));
+  wordsProgress(true);
+}
+function wordsProgress(first) {
+  const placed = state.rows.reduce((n, r) => n + r.wr.placed(), 0);
+  $('#gameBar').style.width = Math.round(placed / state.total * 100) + '%';
+  if (first) state.free = state.total - placed;
+  if (first || state.graded || !state.rows.every(r => r.wr.done())) return;
+  state.graded = true;
+  stopTimer(); stopCurrentAudio();
+  setTimeout(showWin, 1100);
+}
 
 function makeCard(i) {
   const c = mk('div', 'line-card verse-line', `<span class="vl-text"></span><button class="chip-sound" type="button" title="اسمع الآية" aria-label="اسمع الآية">${SOUND_SVG}</button>`);
@@ -260,6 +325,17 @@ function updateHintButton() {
 function useHint() {
   if (!state || state.graded) return;
   if (state.hints >= HINT_LIMIT) { toast('استنفدت التلميحات المتاحة في هذه الصفحة'); return; }
+  if (isWords()) {
+    const r = state.rows.find(r => !r.wr.done());
+    if (!r) return;
+    state.moves--;
+    if (!r.wr.hint()) { state.moves++; return; }
+    r.line.classList.remove('hint-flash'); void r.line.offsetWidth; r.line.classList.add('hint-flash');
+    r.line.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    state.hints++;
+    updateHintButton();
+    return;
+  }
   const k = state.slotEls.findIndex((s, k) => { const c = dropOf(s).firstChild; return !c || !fits(+c.dataset.i, k); });
   if (k < 0) return;
   const s = state.slotEls[k];
@@ -287,10 +363,16 @@ function nextPage() {
 function showWin() {
   const elapsed = Date.now() - state.startTime;
   const n = state.cards.length, right = state.right, ratio = right / n;
-  let stars = 1;
-  if (right === n && state.hints === 0) stars = 3;
-  else if (ratio >= .7) stars = 2;
-  const score = Math.max(0, Math.round(ratio * 1000) - state.hints * 100);
+  let stars = 1, score;
+  if (isWords()) {
+    /* كل الكلمات تُرتَّب حتى النهاية: النجوم بالتلميحات، والنقاط تنقص بالتلميح وبالحركات الزائدة */
+    stars = 3 - Math.min(2, state.hints);
+    score = Math.max(100, 1000 - state.hints * 150 - Math.max(0, state.moves - state.free) * 5);
+  } else {
+    if (right === n && state.hints === 0) stars = 3;
+    else if (ratio >= .7) stars = 2;
+    score = Math.max(0, Math.round(ratio * 1000) - state.hints * 100);
+  }
 
   const best = store.json(bestKey(state.pg.page));
   if (!best || score > best.score) store.set(bestKey(state.pg.page), JSON.stringify({ score, stars, time: elapsed }));
@@ -298,7 +380,7 @@ function showWin() {
   $('#winStars').innerHTML = [1, 2, 3].map(i => `<div class="star ${i <= stars ? 'on' : ''}">${STAR_SVG}</div>`).join('');
   $('#winEmoji').textContent = stars === 3 ? '🌟' : stars === 2 ? '🎉' : '👍';
   $('#winTitle').textContent = stars === 3 ? 'ما شاء الله!' : stars === 2 ? 'أحسنت!' : 'أكملت!';
-  $('#winMsg').textContent = `${toAr(right)} من ${toAr(n)} في مكانها الصحيح`;
+  $('#winMsg').textContent = isWords() ? `سورة ${SURAH.name} · ${rangeText(state.pg)}` : `${toAr(right)} من ${toAr(n)} في مكانها الصحيح`;
   $('#winTime').textContent = formatTime(elapsed);
   $('#winScore').textContent = toAr(score);
   $('#btnNextLevel').style.display = nextPage() ? '' : 'none';
@@ -325,6 +407,8 @@ function bindUi() {
   $('#btnNextLevel').addEventListener('click', () => { const p = nextPage(); if (p) startPage(p.page); });
   $('#btnReplay').addEventListener('click', () => startPage(state.pg.page));
   $('#btnHome').addEventListener('click', () => { renderHome(); show('home'); });
+  $('#btnPick').addEventListener('click', backToPick);
+  $$('#pick [data-mode]').forEach(b => b.addEventListener('click', () => pickMode(b.dataset.mode)));
   document.body.classList.toggle('muted-all', soundMuted);
 }
 
@@ -335,7 +419,9 @@ function bindUi() {
     SURAH = data;
     PAGES = data.pages;
     document.title = `ترتيب سورة ${SURAH.name} · IQRA Network`;
+    $('#pickName').textContent = 'سورة ' + SURAH.name;
     bindUi();
-    renderHome();
+    const m = new URLSearchParams(location.search).get('m');
+    if (m === 'verses' || m === 'words') pickMode(m);
   }).catch(() => { bindTheme(); showFatal('ملف بيانات السورة غير موجود.', 'index.html#surahs'); });
 })();
