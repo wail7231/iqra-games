@@ -2295,6 +2295,10 @@ body { background: var(--pattern), radial-gradient(120% 80% at 100% 0%, rgba(201
 .surah-lines .chip-sound:hover { background: var(--grad); color: #fff; box-shadow: none; }
 
 /* ===== عرض آيات الصفحة مرة واحدة ===== */
+.peek-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; padding: 15px 20px; border: 0; border-radius: 18px; background: linear-gradient(135deg, #D0452A, #AB3920 55%, #8E2A16); color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 22px; cursor: pointer; box-shadow: 0 6px 0 #6E2312, 0 14px 30px rgba(171, 57, 32, .35); transition: transform .12s ease, box-shadow .12s ease, filter .15s ease; }
+.peek-btn:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 8px 0 #6E2312, 0 18px 36px rgba(171, 57, 32, .4); }
+.peek-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #6E2312, 0 8px 18px rgba(171, 57, 32, .3); }
+.peek-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .peek-btn[hidden] { display: none; }
 body.peek-open { overflow: hidden; }
 .peek-overlay { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 20px; background: rgba(30, 20, 12, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeUp .25s ease; }

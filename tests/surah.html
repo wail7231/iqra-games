@@ -104,10 +104,6 @@
     <div class="hud-title" id="hudTitle"></div>
     <div class="stat" title="الوقت"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="v" id="statTime">0:00</span></div>
     <div class="stat" title="عدد الحركات"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span class="v" id="statMoves">٠</span></div>
-    <button class="hint-btn peek-btn" id="btnPeek" hidden>
-      <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      الآيات
-    </button>
     <button class="hint-btn" id="btnHint">
       <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.3-3 5.7V17H8v-2.3C6.3 13.3 5 11.5 5 9a7 7 0 0 1 7-7z"/></svg>
       تلميح
@@ -129,6 +125,10 @@
   <div class="game-progress"><span id="gameBar"></span></div>
   <div class="wrap">
     <!-- مثل لعبة «ترتيب الجمل»: الآيات على اليمين والخانات المرقّمة على اليسار -->
+    <button class="peek-btn" id="btnPeek" type="button" hidden>
+      <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      الآيات
+    </button>
     <div class="board surah-lines" id="lboard" data-theme="classic"></div>
   </div>
 </section>
