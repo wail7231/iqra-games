@@ -302,15 +302,16 @@ async function grade() {
 
 /* ============================================================
    عرض آيات الصفحة مرة واحدة: نافذة لا تُغلق إلا بزرها، ثم يختفي الزر
-   لهذه الصفحة 24 ساعة (في ترتيب الآيات والكلمات معًا) — يُسجَّل لحظة الفتح
+   لهذه الصفحة 24 ساعة (في ترتيب الآيات والكلمات معًا) — يُسجَّل لحظة الفتح.
+   القفل في رابط الطالب فقط؛ نسخة المعلم تعرض الآيات متى شاء
    ============================================================ */
 const PEEK_MS = 24 * 60 * 60 * 1000;
 const peekKey = pg => `iqra_peek_s${SURAH.num}_p${pg.page}`;
-const peekUsed = pg => Date.now() - (+store.get(peekKey(pg)) || 0) < PEEK_MS;
+const peekUsed = pg => IS_STUDENT_COPY && Date.now() - (+store.get(peekKey(pg)) || 0) < PEEK_MS;
 function updatePeekButton() { $('#btnPeek').hidden = !state || state.graded || peekUsed(state.pg); }
 function openPeek() {
   if (!state || peekUsed(state.pg)) { updatePeekButton(); return; }
-  store.set(peekKey(state.pg), String(Date.now()));
+  if (IS_STUDENT_COPY) store.set(peekKey(state.pg), String(Date.now()));
   updatePeekButton();
   /* الآيات كاملة بترتيبها: تُجمع أجزاء الآية الواحدة، وبعد كل آية رقمها */
   const ayahs = [];
