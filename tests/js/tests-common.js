@@ -115,9 +115,10 @@ function wordRow(words, { color, canMove = () => true, onMove, onCheck } = {}) {
   };
   /* الكلمة في مكانها الصحيح تتلوّن وتُقفل */
   const check = silent => {
-    let placed = 0;
+    /* تتلوّن الكلمة فقط إذا كانت كل الكلمات قبلها في أماكنها الصحيحة */
+    let placed = 0, run = true;
     chips().forEach((c, k) => {
-      const ok = c.textContent === words[k];
+      const ok = run = run && c.textContent === words[k];
       if (ok && !c.classList.contains('placed') && !silent) c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300 });
       c.classList.toggle('placed', ok);
       c.classList.toggle('locked', ok);
