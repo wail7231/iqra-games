@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxdipuxqal3",
+  "type": "race3d",
+  "name": "الإظهار",
+  "desc": "",
+  "count": 2,
+  "updated": 1797706918570
+ },
+ {
   "id": "gmxnoi07aytt",
   "type": "words",
   "name": "سورة الزلزلة",
