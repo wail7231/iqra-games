@@ -3,10 +3,10 @@ window.__GAMES_INDEX__ = [
  {
   "id": "gmxvvlgw2wg8",
   "type": "catapult3d",
-  "name": "Tanween",
+  "name": "Tanween 2",
   "desc": "",
   "count": 1,
-  "updated": 1797772991011
+  "updated": 1797773009290
  },
  {
   "id": "gmxdipuxqal3",
