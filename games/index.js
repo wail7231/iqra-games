@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxvvlgw2wg8",
+  "type": "catapult3d",
+  "name": "Tanween",
+  "desc": "",
+  "count": 1,
+  "updated": 1797772991011
+ },
+ {
   "id": "gmxdipuxqal3",
   "type": "race3d",
   "name": "الإظهار",
