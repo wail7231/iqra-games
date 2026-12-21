@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmwl87gfw56x",
+  "type": "islands3d",
+  "name": "holy books",
+  "desc": "",
+  "count": 2,
+  "updated": 1797883001794
+ },
+ {
   "id": "gmxvvlgw2wg8",
   "type": "catapult3d",
   "name": "Tanween 2",
@@ -143,14 +151,6 @@ window.__GAMES_INDEX__ = [
   "desc": "",
   "count": 3,
   "updated": 1796255519444
- },
- {
-  "id": "gmwl87gfw56x",
-  "type": "islands3d",
-  "name": "holy books",
-  "desc": "",
-  "count": 2,
-  "updated": 1796162238456
  },
  {
   "id": "gmwlkt9t174a",
