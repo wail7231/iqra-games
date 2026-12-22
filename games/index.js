@@ -1,6 +1,14 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
+  "id": "gmxz836nall9",
+  "type": "islands3d",
+  "name": "Destiny",
+  "desc": "",
+  "count": 1,
+  "updated": 1797976229181
+ },
+ {
   "id": "gmwl87gfw56x",
   "type": "islands3d",
   "name": "holy books",
