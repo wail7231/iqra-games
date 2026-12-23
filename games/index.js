@@ -9,14 +9,6 @@ window.__GAMES_INDEX__ = [
   "updated": 1798027725361
  },
  {
-  "id": "gmy0384dn1w2",
-  "type": "group",
-  "name": "مصنّف حروف الإدغام",
-  "desc": "",
-  "count": 1,
-  "updated": 1798027627307
- },
- {
   "id": "gmxz836nall9",
   "type": "islands3d",
   "name": "Destiny",
