@@ -1,14 +1,6 @@
 /* فهرس الألعاب التفاعلية — يُعاد بناؤه تلقائيًا عند كل حفظ */
 window.__GAMES_INDEX__ = [
  {
-  "id": "gmy03a81dvzp",
-  "type": "group",
-  "name": "مصنّف حروف الإدغام",
-  "desc": "",
-  "count": 1,
-  "updated": 1798027725361
- },
- {
   "id": "gmxz836nall9",
   "type": "islands3d",
   "name": "Destiny",
